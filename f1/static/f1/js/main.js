@@ -257,7 +257,7 @@
 
   /* ---------- Reveal on scroll ---------- */
   var revealTargets = document.querySelectorAll(
-    ".photo-card, .circuit-card, .team-feature, .champion-mini, .story-card, .stat-tile, .record-panel, .panel, .podium-card"
+    ".driver-card, .photo-card, .circuit-card, .team-feature, .champion-mini, .story-card, .stat-tile, .record-panel, .panel, .podium-card"
   );
 
   if (!reduceMotion && "IntersectionObserver" in window) {
