@@ -69,29 +69,29 @@
 
     <div class="driver-grid" id="driver-grid">
       {% for row in rows %}
-      <article class="driver-card{% if row.active %} driver-card--active{% endif %}"
+      <article class="photo-card{% if row.active %} photo-card--active{% endif %}"
                style="--accent: {{ row.color }}"
                data-name="{{ row.driver.name|lower }} {{ row.team.name|default:''|lower }} {{ row.nat|lower }}"
                data-titles="{{ row.titles }}" data-wins="{{ row.career.wins }}" data-starts="{{ row.career.starts }}">
-        <a class="driver-card-link" href="{% url 'f1:driver_detail' row.driver.id %}">
-          <div class="driver-card-media">
+        <a class="photo-card-link" href="{% url 'f1:driver_detail' row.driver.id %}">
+          <div class="photo-card-media">
             {% if row.photo %}
             <img src="{% static row.photo.file %}" alt="{{ row.driver.name }}" loading="lazy" width="480" height="640">
             {% else %}
-            <span class="driver-card-monogram">{{ row.driver.code }}</span>
+            <span class="photo-card-monogram">{{ row.driver.code }}</span>
             {% endif %}
-            <span class="driver-card-index">{{ forloop.counter|stringformat:"03d" }}</span>
-            {% if row.titles %}<span class="driver-card-crown">{{ row.titles }}×</span>{% endif %}
-            <span class="driver-card-status{% if row.active %} is-active{% endif %}">{{ row.active|yesno:"Active,Retired" }}</span>
+            <span class="photo-card-index">{{ forloop.counter|stringformat:"03d" }}</span>
+            {% if row.titles %}<span class="photo-card-crown">{{ row.titles }}×</span>{% endif %}
+            <span class="photo-card-status{% if row.active %} is-active{% endif %}">{{ row.active|yesno:"Active,Retired" }}</span>
           </div>
-          <div class="driver-card-body">
-            <span class="driver-card-team">{{ row.team.name|default:"Independent" }}</span>
-            <h3 class="driver-card-name">{{ row.driver.forename }} <strong>{{ row.driver.surname }}</strong></h3>
-            <span class="driver-card-meta">{{ row.nat }} · {{ row.career.starts }} starts · {{ row.career.wins }} wins</span>
+          <div class="photo-card-body">
+            <span class="photo-card-team">{{ row.team.name|default:"Independent" }}</span>
+            <h3 class="photo-card-name">{{ row.driver.forename }} <strong>{{ row.driver.surname }}</strong></h3>
+            <span class="photo-card-meta">{{ row.nat }} · {{ row.career.starts }} starts · {{ row.career.wins }} wins</span>
           </div>
         </a>
 
-        <div class="driver-card-overlay" hidden>
+        <div class="photo-card-overlay" hidden>
           <div class="driver-overlay-head">
             <span class="driver-overlay-code">{{ row.driver.code }}</span>
             <span class="driver-overlay-name">{{ row.driver.name }}</span>

@@ -41,7 +41,7 @@
       </div>
       <div class="record-podium">
         {% for entry in podium %}
-        <a class="podium-card" data-place="{{ entry.rank }}" href="{% url 'f1:driver_detail' entry.driver.id %}" style="--accent: {{ entry.color }}">
+        <a class="record-podium-card" data-place="{{ entry.rank }}" href="{% url 'f1:driver_detail' entry.driver.id %}" style="--accent: {{ entry.color }}">
           <span class="podium-rank">{{ entry.rank|ordinal }}</span>
           <span class="podium-value">{{ entry.value }}</span>
           <span class="podium-name">{{ entry.driver.name }}</span>
@@ -78,16 +78,16 @@
         <span class="panel-title">{{ category.label }}</span>
         <span class="panel-note">All time · top 12</span>
       </div>
-      <div class="record-rows">
+      <div class="rec-rows">
         {% for entry in category.rows %}
-        <a class="record-row" href="{% url 'f1:driver_detail' entry.driver.id %}">
-          <span class="record-rank">{{ entry.rank|stringformat:"02d" }}</span>
-          <span class="record-person">
-            <span class="record-name">{{ entry.driver.name }}</span>
-            <span class="record-team">{{ entry.team.name|default:"Independent" }}</span>
+        <a class="rec-row" href="{% url 'f1:driver_detail' entry.driver.id %}">
+          <span class="rec-rank">{{ entry.rank|stringformat:"02d" }}</span>
+          <span class="rec-person">
+            <span class="rec-name">{{ entry.driver.name }}</span>
+            <span class="rec-team">{{ entry.team.name|default:"Independent" }}</span>
           </span>
-          <span class="record-bar" style="--accent: {{ entry.color }}"><span style="width: {{ entry.pct }}%"></span></span>
-          <span class="record-value">{{ entry.value|floatformat:"-1" }}<small>{{ category.unit }}</small></span>
+          <span class="rec-bar" style="--accent: {{ entry.color }}"><span style="width: {{ entry.pct }}%"></span></span>
+          <span class="rec-value">{{ entry.value|floatformat:"-1" }}<small>{{ category.unit }}</small></span>
         </a>
         {% endfor %}
       </div>

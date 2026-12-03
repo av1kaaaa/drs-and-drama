@@ -229,9 +229,9 @@
   }
 
   /* ---------- Driver cards: first click opens the summary ---------- */
-  document.querySelectorAll(".driver-card").forEach(function (card) {
-    var overlay = card.querySelector(".driver-card-overlay");
-    var link = card.querySelector(".driver-card-link");
+  document.querySelectorAll(".photo-card").forEach(function (card) {
+    var overlay = card.querySelector(".photo-card-overlay");
+    var link = card.querySelector(".photo-card-link");
     if (!overlay) return;
 
     card.addEventListener("click", function (event) {
@@ -248,16 +248,16 @@
 
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape") return;
-    document.querySelectorAll(".driver-card.is-open").forEach(function (card) {
+    document.querySelectorAll(".photo-card.is-open").forEach(function (card) {
       card.classList.remove("is-open");
-      var overlay = card.querySelector(".driver-card-overlay");
+      var overlay = card.querySelector(".photo-card-overlay");
       if (overlay) overlay.hidden = true;
     });
   });
 
   /* ---------- Reveal on scroll ---------- */
   var revealTargets = document.querySelectorAll(
-    ".driver-card, .circuit-card, .team-feature, .champion-mini, .story-card, .stat-tile, .record-panel, .panel, .podium-card"
+    ".photo-card, .circuit-card, .team-feature, .champion-mini, .story-card, .stat-tile, .record-panel, .panel, .podium-card"
   );
 
   if (!reduceMotion && "IntersectionObserver" in window) {
