@@ -1,0 +1,260 @@
+{% extends "f1/base.html" %}
+{% load f1_extras %}
+
+{% block title %}Records — DRS &amp; DRAMA{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--records">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'f1:home' %}">Home</a><span>/</span><span>Records</span>
+    </nav>
+    <p class="kicker">The numbers that survived</p>
+    <h1 class="page-title">Record book<span class="text-red">.</span></h1>
+    <p class="page-lede">Every record here is computed from 77 seasons of race results — no trivia, no approximations, just the timing sheets.</p>
+    <div class="page-stat-row">
+      <div><strong>106</strong><span>Most wins</span></div>
+      <div><strong>7</strong><span>Most titles</span></div>
+      <div><strong>443</strong><span>Most starts</span></div>
+      <div><strong>19</strong><span>Wins in a season</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Career</p>
+        <h2>The big numbers</h2>
+      </div>
+      <span class="section-note">Top 12, all time</span>
+    </div>
+    <div class="record-grid">
+      <div class="panel record-panel">
+        <div class="panel-head"><span class="panel-title">Most race wins</span><span class="panel-note">All time</span></div>
+        <div class="rank-list">
+          {% for entry in records.wins %}
+          <a class="rank-row" href="{% url 'f1:driver_detail' entry.driver.id %}">
+            <span class="rank-pos">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="rank-name">{{ entry.driver.name }}</span>
+            <span class="rank-bar"><span style="width: {{ entry.value|percent_of:records.wins.0.value }}%"></span></span>
+            <span class="rank-value">{{ entry.value }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel record-panel">
+        <div class="panel-head"><span class="panel-title">Most podiums</span><span class="panel-note">All time</span></div>
+        <div class="rank-list">
+          {% for entry in records.podiums %}
+          <a class="rank-row" href="{% url 'f1:driver_detail' entry.driver.id %}">
+            <span class="rank-pos">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="rank-name">{{ entry.driver.name }}</span>
+            <span class="rank-bar"><span style="width: {{ entry.value|percent_of:records.podiums.0.value }}%"></span></span>
+            <span class="rank-value">{{ entry.value }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel record-panel">
+        <div class="panel-head"><span class="panel-title">Most pole positions</span><span class="panel-note">Since 1994</span></div>
+        <div class="rank-list">
+          {% for entry in records.poles %}
+          <a class="rank-row" href="{% url 'f1:driver_detail' entry.driver.id %}">
+            <span class="rank-pos">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="rank-name">{{ entry.driver.name }}</span>
+            <span class="rank-bar"><span style="width: {{ entry.value|percent_of:records.poles.0.value }}%"></span></span>
+            <span class="rank-value">{{ entry.value }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel record-panel">
+        <div class="panel-head"><span class="panel-title">Most race starts</span><span class="panel-note">All time</span></div>
+        <div class="rank-list">
+          {% for entry in records.starts %}
+          <a class="rank-row" href="{% url 'f1:driver_detail' entry.driver.id %}">
+            <span class="rank-pos">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="rank-name">{{ entry.driver.name }}</span>
+            <span class="rank-bar"><span style="width: {{ entry.value|percent_of:records.starts.0.value }}%"></span></span>
+            <span class="rank-value">{{ entry.value }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Titles and totals</p>
+        <h2>Championship royalty</h2>
+      </div>
+    </div>
+    <div class="record-grid record-grid--three">
+      <div class="panel record-panel">
+        <div class="panel-head"><span class="panel-title">Most world titles</span></div>
+        <div class="rank-list">
+          {% for entry in records.titles %}
+          <a class="rank-row" href="{% url 'f1:driver_detail' entry.driver.id %}">
+            <span class="rank-pos">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="rank-name">{{ entry.driver.name }}</span>
+            <span class="rank-value rank-value--gold">{{ entry.value }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="panel record-panel">
+        <div class="panel-head"><span class="panel-title">Most career points</span></div>
+        <div class="rank-list">
+          {% for entry in records.points|slice:":10" %}
+          <a class="rank-row" href="{% url 'f1:driver_detail' entry.driver.id %}">
+            <span class="rank-pos">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="rank-name">{{ entry.driver.name }}</span>
+            <span class="rank-value">{{ entry.value|floatformat:"-1" }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="panel record-panel">
+        <div class="panel-head"><span class="panel-title">Most fastest laps</span></div>
+        <div class="rank-list">
+          {% for entry in records.fastest_laps|slice:":10" %}
+          <a class="rank-row" href="{% url 'f1:driver_detail' entry.driver.id %}">
+            <span class="rank-pos">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="rank-name">{{ entry.driver.name }}</span>
+            <span class="rank-value">{{ entry.value }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">One season</p>
+        <h2>Peak performance</h2>
+      </div>
+      <span class="section-note">Single-season records</span>
+    </div>
+    <div class="record-grid record-grid--three">
+      <div class="panel record-panel">
+        <div class="panel-head"><span class="panel-title">Most wins in a season</span></div>
+        <div class="rank-list">
+          {% for entry in records.best_seasons %}
+          <a class="rank-row" href="{% url 'f1:driver_detail' entry.driver.id %}">
+            <span class="rank-pos">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="rank-name">{{ entry.driver.surname }} <small>{{ entry.year }}</small></span>
+            <span class="rank-value">{{ entry.value }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="panel record-panel">
+        <div class="panel-head"><span class="panel-title">Most wins — teams</span></div>
+        <div class="rank-list">
+          {% for entry in records.constructor_wins %}
+          <a class="rank-row" href="{% url 'f1:team_detail' entry.constructor.id %}">
+            <span class="rank-pos">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="rank-name">{{ entry.constructor.name }}</span>
+            <span class="rank-value">{{ entry.value }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="panel record-panel">
+        <div class="panel-head"><span class="panel-title">Most constructors' titles</span></div>
+        <div class="rank-list">
+          {% for entry in records.constructor_titles %}
+          <a class="rank-row" href="{% url 'f1:team_detail' entry.constructor.id %}">
+            <span class="rank-pos">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="rank-name">{{ entry.constructor.name }}</span>
+            <span class="rank-value rank-value--gold">{{ entry.value }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Age is just a number</p>
+        <h2>First and last</h2>
+      </div>
+    </div>
+    <div class="split-grid">
+      <div class="panel record-panel">
+        <div class="panel-head"><span class="panel-title">Youngest race winners</span></div>
+        <div class="rank-list">
+          {% for entry in records.youngest %}
+          <a class="rank-row" href="{% url 'f1:driver_detail' entry.driver.id %}">
+            <span class="rank-pos">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="rank-name">{{ entry.driver.name }} <small>{{ entry.race.year }}</small></span>
+            <span class="rank-value">{{ entry.value }}<small>y</small></span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="panel record-panel">
+        <div class="panel-head"><span class="panel-title">Oldest race winners</span></div>
+        <div class="rank-list">
+          {% for entry in records.oldest %}
+          <a class="rank-row" href="{% url 'f1:driver_detail' entry.driver.id %}">
+            <span class="rank-pos">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="rank-name">{{ entry.driver.name }} <small>{{ entry.race.year }}</small></span>
+            <span class="rank-value">{{ entry.value }}<small>y</small></span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">From the back</p>
+        <h2>Biggest charges through the field</h2>
+      </div>
+      <span class="section-note">Grid position to finish</span>
+    </div>
+    <div class="panel">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>#</th><th>Driver</th><th>Grand Prix</th><th class="num">Grid</th><th class="num">Finish</th><th class="num">Gained</th></tr></thead>
+          <tbody>
+            {% for entry in records.climbs %}
+            <tr>
+              <td class="pos-cell">{{ forloop.counter|stringformat:"02d" }}</td>
+              <td><a class="driver-link" href="{% url 'f1:driver_detail' entry.driver.id %}">{{ entry.driver.name }}</a></td>
+              <td><a class="race-link" href="{% url 'f1:race_detail' entry.race.id %}">{{ entry.race.name }} {{ entry.race.year }}</a></td>
+              <td class="num">{{ entry.grid }}</td>
+              <td class="num">{{ entry.finish }}</td>
+              <td class="num strong text-red">+{{ entry.value }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="table-caption">Only races with a recorded grid position are included. Indianapolis 500 entries from the 1950s count as World Championship rounds.</p>
+  </div>
+</section>
+{% endblock %}

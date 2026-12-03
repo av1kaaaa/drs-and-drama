@@ -1,0 +1,257 @@
+{% extends "f1/base.html" %}
+{% load static f1_extras %}
+
+{% block title %}Drama — rivalries, betrayals and radio — DRS &amp; DRAMA{% endblock %}
+
+{% block content %}
+<section class="drama-hero">
+  <img class="hero-bg" src="{% static 'f1/img/drama.jpg' %}" alt="A racing driver in a dim garage, lit in red">
+  <div class="hero-scrim"></div>
+  <div class="container drama-hero-inner">
+    <nav class="breadcrumb breadcrumb--light" aria-label="Breadcrumb">
+      <a href="{% url 'f1:home' %}">Home</a><span>/</span><span>Drama</span>
+    </nav>
+    <p class="kicker kicker--light">The human side of the timing sheets</p>
+    <h1 class="page-title">Drama<span class="text-red">.</span></h1>
+    <p class="page-lede">Rivalries, betrayals, team orders and the radio messages nobody was supposed to hear.</p>
+    <div class="drama-hero-stats">
+      <div><strong>{{ stories|length }}</strong><span>stories</span></div>
+      <div><strong>{{ categories|length }}</strong><span>categories</span></div>
+      <div><strong>7</strong><span>decades of grudges</span></div>
+    </div>
+  </div>
+</section>
+
+{% if featured %}
+<section class="section drama-feature-section" id="drama-feature" data-category="{{ featured.category }}">
+  <div class="container">
+    <div class="feature-story">
+      <div class="feature-story-head">
+        <div class="story-badges">
+          <span class="story-cat">{{ featured.category }}</span>
+          <span class="feature-era">{{ featured.era }}</span>
+        </div>
+        <h2>{{ featured.title }}</h2>
+        <p class="feature-tagline">{{ featured.tagline }}</p>
+        <div class="heat heat--lg">
+          <span class="heat-label">Drama index</span>
+          {% for _ in featured.heat_range %}<span class="heat-pip is-on"></span>{% endfor %}
+          {% for _ in featured.heat_off %}<span class="heat-pip"></span>{% endfor %}
+          <span class="heat-score">{{ featured.heat }}/5</span>
+        </div>
+      </div>
+      <div class="feature-story-body">
+        <div>
+          <p class="lede">{{ featured.lede }}</p>
+          {% for paragraph in featured.paragraphs %}
+          <p>{{ paragraph }}</p>
+          {% endfor %}
+          {% if featured.quote %}<p class="story-quote">{{ featured.quote }}</p>{% endif %}
+        </div>
+        <aside class="story-aside">
+          <p class="card-label">The combatants</p>
+          {% for driver in featured.driver_objects %}
+          <a class="story-driver" href="{% url 'f1:driver_detail' driver.id %}">
+            <span class="story-driver-code">{{ driver.code }}</span>
+            <span>
+              <span class="story-driver-name">{{ driver.name }}</span>
+              <span class="story-driver-sub">{{ driver.nationality }}</span>
+            </span>
+          </a>
+          {% endfor %}
+          {% if featured.h2h %}
+          <div class="story-h2h">
+            <p class="card-label">{{ featured.season }} head to head</p>
+            <div class="story-h2h-row">
+              <span>{{ featured.driver_objects.0.code }}</span><strong>{{ featured.h2h.a.wins }}</strong><small>wins</small><strong>{{ featured.h2h.b.wins }}</strong><span>{{ featured.driver_objects.1.code }}</span>
+            </div>
+            <div class="story-h2h-row">
+              <span>{{ featured.driver_objects.0.code }}</span><strong>{{ featured.h2h.a.points|floatformat:"-1" }}</strong><small>pts</small><strong>{{ featured.h2h.b.points|floatformat:"-1" }}</strong><span>{{ featured.driver_objects.1.code }}</span>
+            </div>
+          </div>
+          <a class="btn btn-outline btn-block" href="{% url 'f1:compare' %}?type=driver&a={{ featured.driver_objects.0.id }}&b={{ featured.driver_objects.1.id }}&year={{ featured.season }}">Compare their {{ featured.season }} season</a>
+          {% endif %}
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section-alt" id="stories">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Every feud has a timing sheet</p>
+        <h2>The drama index</h2>
+      </div>
+      <span class="section-note" id="drama-count">{{ grid_stories|length }} stories</span>
+    </div>
+
+    <div class="drama-filters">
+      <div class="drama-chips" role="group" aria-label="Filter stories by category">
+        <button class="drama-chip is-active" type="button" data-drama-cat="all">All <em>{{ grid_stories|length }}</em></button>
+        {% for cat in categories %}
+        <button class="drama-chip" type="button" data-drama-cat="{{ cat.name }}">{{ cat.name }} <em>{{ cat.count }}</em></button>
+        {% endfor %}
+      </div>
+      <div class="drama-sort" role="group" aria-label="Sort stories">
+        <button class="drama-sort-btn is-active" type="button" data-drama-sort="story">Story order</button>
+        <button class="drama-sort-btn" type="button" data-drama-sort="heat">Hottest first</button>
+      </div>
+    </div>
+
+    <div class="story-list" id="story-list">
+      {% for story in grid_stories %}
+      <article class="story-card" id="{{ story.id }}" data-category="{{ story.category }}" data-heat="{{ story.heat }}" data-order="{{ forloop.counter }}" style="--accent: {{ story.accent }}">
+        <div class="story-card-head">
+          <div class="story-badges">
+            <span class="story-cat">{{ story.category }}</span>
+            <span class="story-era">{{ story.era }}</span>
+          </div>
+          <h3>{{ story.title }}</h3>
+          <p class="story-tagline">{{ story.tagline }}</p>
+          <div class="heat">
+            <span class="heat-label">Heat</span>
+            {% for _ in story.heat_range %}<span class="heat-pip is-on"></span>{% endfor %}
+            {% for _ in story.heat_off %}<span class="heat-pip"></span>{% endfor %}
+          </div>
+          <div class="story-drivers">
+            {% for driver in story.driver_objects %}
+            <a class="driver-pill" href="{% url 'f1:driver_detail' driver.id %}">{{ driver.name }}</a>
+            {% endfor %}
+            {% for person in story.cast %}
+            <span class="driver-pill driver-pill--muted" title="{{ person.role }}">{{ person.name }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="story-card-body">
+          <p class="lede">{{ story.lede }}</p>
+          {% for paragraph in story.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+          {% if story.quote %}<blockquote class="story-quote">{{ story.quote }}</blockquote>{% endif %}
+        </div>
+        <div class="story-card-aside">
+          <ol class="moment-list">
+            {% for moment in story.moments %}
+            <li><span class="moment-year">{{ moment.year }}</span><span class="moment-text">{{ moment.text }}</span></li>
+            {% endfor %}
+          </ol>
+          {% if story.h2h %}
+          <div class="story-h2h story-h2h--card">
+            <p class="card-label">{{ story.season }} at a glance</p>
+            <div class="story-h2h-row">
+              <span>{{ story.driver_objects.0.code }}</span><strong>{{ story.h2h.a.wins }}</strong><small>wins</small><strong>{{ story.h2h.b.wins }}</strong><span>{{ story.driver_objects.1.code }}</span>
+            </div>
+            <div class="story-h2h-row">
+              <span>{{ story.driver_objects.0.code }}</span><strong>{{ story.h2h.a.points|floatformat:"-1" }}</strong><small>pts</small><strong>{{ story.h2h.b.points|floatformat:"-1" }}</strong><span>{{ story.driver_objects.1.code }}</span>
+            </div>
+            <a class="link-arrow" href="{% url 'f1:compare' %}?type=driver&a={{ story.driver_objects.0.id }}&b={{ story.driver_objects.1.id }}&year={{ story.season }}">Open comparison <span aria-hidden="true">→</span></a>
+          </div>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Say it on the radio, they said</p>
+        <h2>The radio wall</h2>
+      </div>
+      <span class="section-note">{{ radio|length }} transmissions</span>
+    </div>
+    <div class="radio-wall">
+      {% for item in radio %}
+      <figure class="radio-card">
+        <div class="radio-tag"><span class="radio-dot"></span>Team radio</div>
+        <blockquote class="radio-quote">{{ item.quote }}</blockquote>
+        <figcaption class="radio-meta">
+          <strong>{{ item.speaker }}</strong>
+          <span>{{ item.role }}</span>
+          <span class="radio-where">{{ item.race }}</span>
+        </figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Who crossed whom</p>
+        <h2>The betrayal ledger</h2>
+      </div>
+      <span class="section-note">Ranked by damage</span>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head">
+        <span>Year</span>
+        <span>The incident</span>
+        <span>Who crossed whom</span>
+        <span>What it cost</span>
+        <span>Damage</span>
+      </div>
+      {% for row in betrayals %}
+      <div class="ledger-row">
+        <span class="ledger-year">{{ row.year }}</span>
+        <strong class="ledger-title">{{ row.title }}</strong>
+        <span class="ledger-who">{{ row.who }}</span>
+        <span class="ledger-cost">{{ row.cost }}</span>
+        <span class="ledger-damage" aria-label="Damage {{ row.damage }} of 5">
+          {% for _ in row.damage_range %}<i class="on"></i>{% endfor %}
+          {% for _ in row.damage_off %}<i></i>{% endfor %}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Personal, not professional</p>
+        <h2>Friendships that ended</h2>
+      </div>
+      <span class="section-note">And one that didn't</span>
+    </div>
+    <div class="friendship-grid">
+      {% for item in friendships %}
+      <article class="friendship-card" data-tone="{{ item.tone }}">
+        <span class="friendship-era">{{ item.era }}</span>
+        <h3>{{ item.pair }}</h3>
+        <p class="friendship-start">{{ item.start }}</p>
+        <p class="friendship-end">{{ item.end }}</p>
+        <span class="friendship-status">{{ item.status }}</span>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Seven decades, one story</p>
+        <h2>How the drama evolved</h2>
+      </div>
+    </div>
+    <div class="timeline timeline--horizontal">
+      {% for moment in timeline %}
+      <div class="timeline-item">
+        <span class="timeline-year">{{ moment.year }}</span>
+        <span class="timeline-text">{{ moment.text }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

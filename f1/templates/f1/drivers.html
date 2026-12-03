@@ -1,0 +1,112 @@
+{% extends "f1/base.html" %}
+{% load f1_extras %}
+
+{% block title %}Drivers — DRS &amp; DRAMA{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'f1:home' %}">Home</a><span>/</span><span>Drivers</span>
+    </nav>
+    <p class="kicker">Every name on the timing sheets</p>
+    <h1 class="page-title">The grid<span class="text-red">.</span></h1>
+    <p class="page-lede">{{ total }} drivers have started a World Championship Grand Prix since 1950. {{ title_count }} of them have won a title.</p>
+    <div class="page-stat-row">
+      <div><strong>{{ total }}</strong><span>Drivers</span></div>
+      <div><strong>{{ title_count }}</strong><span>World champions</span></div>
+      <div><strong>77</strong><span>Seasons</span></div>
+      <div><strong>1,183</strong><span>Grands Prix</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">The immortals</p>
+        <h2>World champions</h2>
+      </div>
+      <span class="section-note">Ordered by titles, then wins</span>
+    </div>
+    <div class="champion-scroller">
+      {% for row in champions %}
+      <a class="champion-mini" href="{% url 'f1:driver_detail' row.driver.id %}" style="--accent: {{ row.color }}">
+        <span class="champion-mini-titles">{{ row.titles }}<small>×</small></span>
+        <span class="champion-mini-name">{{ row.driver.forename }}<br><strong>{{ row.driver.surname }}</strong></span>
+        <span class="champion-mini-meta">{{ row.driver.nationality }} · {{ row.career.wins }} wins</span>
+        <span class="champion-mini-years">{{ row.career.champion_years|join:" · " }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Complete archive</p>
+        <h2>All drivers</h2>
+      </div>
+      <span class="section-note" id="driver-count">{{ total }} drivers</span>
+    </div>
+
+    <div class="toolbar">
+      <label class="search-field" for="driver-search">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input type="search" id="driver-search" placeholder="Search a driver, team or nationality…" data-filter-target="#driver-table" autocomplete="off">
+      </label>
+      <div class="sort-group" data-sort-target="#driver-table">
+        <button class="chip is-active" data-sort="default">Default</button>
+        <button class="chip" data-sort="titles">Titles</button>
+        <button class="chip" data-sort="wins">Wins</button>
+        <button class="chip" data-sort="starts">Starts</button>
+        <button class="chip" data-sort="name">A–Z</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table directory-table" id="driver-table">
+        <thead>
+          <tr>
+            <th>Driver</th>
+            <th class="hide-sm">Nationality</th>
+            <th class="hide-sm">Last team</th>
+            <th class="num">Titles</th>
+            <th class="num">Wins</th>
+            <th class="num hide-sm">Podiums</th>
+            <th class="num">Starts</th>
+            <th class="num hide-sm">Points</th>
+            <th aria-label="Open"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr data-name="{{ row.driver.name|lower }} {{ row.team.name|default:''|lower }} {{ row.driver.nationality|default:''|lower }}"
+              data-titles="{{ row.titles }}" data-wins="{{ row.career.wins }}" data-starts="{{ row.career.starts }}">
+            <td>
+              <a class="table-driver" href="{% url 'f1:driver_detail' row.driver.id %}">
+                <span class="team-stripe" style="--accent: {{ row.color }}"></span>
+                <span class="code">{{ row.driver.code }}</span>
+                <span class="driver-name">{{ row.driver.name }}</span>
+              </a>
+            </td>
+            <td class="muted-cell hide-sm">{{ row.nat }} · {{ row.driver.nationality }}</td>
+            <td class="muted-cell hide-sm">{{ row.team.name|default:"—" }}</td>
+            <td class="num">{% if row.titles %}<span class="title-badge">{{ row.titles }}</span>{% else %}<span class="muted-cell">—</span>{% endif %}</td>
+            <td class="num">{{ row.career.wins }}</td>
+            <td class="num hide-sm">{{ row.career.podiums }}</td>
+            <td class="num">{{ row.career.starts }}</td>
+            <td class="num hide-sm">{{ row.career.points|floatformat:"-1" }}</td>
+            <td class="chevron-cell" aria-hidden="true">→</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="table-caption">Pole positions are counted from 1994 onwards, when full qualifying data begins. Points totals are raw race points across every era.</p>
+  </div>
+</section>
+{% endblock %}

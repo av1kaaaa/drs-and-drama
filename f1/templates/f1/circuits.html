@@ -1,0 +1,68 @@
+{% extends "f1/base.html" %}
+{% load f1_extras %}
+
+{% block title %}Circuits — DRS &amp; DRAMA{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'f1:home' %}">Home</a><span>/</span><span>Circuits</span>
+    </nav>
+    <p class="kicker">Temples of speed</p>
+    <h1 class="page-title">Circuits<span class="text-red">.</span></h1>
+    <p class="page-lede">{{ total }} circuits across {{ countries|length }} countries. From Monza's straights to Monaco's barriers, this is where the history was written.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">The complete list</p>
+        <h2>All circuits</h2>
+      </div>
+      <span class="section-note" id="circuit-count">{{ total }} circuits</span>
+    </div>
+
+    <div class="toolbar">
+      <label class="search-field" for="circuit-search">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input type="search" id="circuit-search" placeholder="Search a circuit, city or country…" data-filter-target="#circuit-grid" autocomplete="off">
+      </label>
+      <div class="select-field">
+        <label for="country-filter">Country</label>
+        <select id="country-filter" data-filter-select="#circuit-grid">
+          <option value="">All countries</option>
+          {% for country in countries %}
+          <option value="{{ country|lower }}">{{ country }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="circuit-grid" id="circuit-grid">
+      {% for row in rows %}
+      <a class="circuit-card" href="{% url 'f1:circuit_detail' row.circuit.id %}"
+         data-name="{{ row.circuit.name|lower }} {{ row.circuit.location|lower }} {{ row.circuit.country|lower }}"
+         data-country="{{ row.circuit.country|lower }}">
+        <span class="circuit-card-top">
+          <span class="circuit-country">{{ row.nat }}</span>
+          <span class="circuit-races">{{ row.races }}<small>races</small></span>
+        </span>
+        <span class="circuit-name">{{ row.circuit.name }}</span>
+        <span class="circuit-location">{{ row.circuit.location }}, {{ row.circuit.country }}</span>
+        <span class="circuit-footer">
+          <span class="circuit-winner">
+            <small>Last winner</small>
+            {% if row.last_winner %}{{ row.last_winner.surname }} · {{ row.last_year }}{% else %}—{% endif %}
+          </span>
+          <span class="circuit-arrow" aria-hidden="true">→</span>
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+    <p class="empty-filter" id="circuit-empty" hidden>No circuits match that search.</p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}DRS &amp; DRAMA — Formula 1 analytics and culture{% endblock %}</title>
+  <meta name="description" content="{% block description %}Where speed meets statistics. Explore Formula 1 races, drivers, teams, circuits, records and rivalries.{% endblock %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'f1/css/main.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body class="page-{{ active }}">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{% url 'f1:home' %}" aria-label="DRS and DRAMA home">
+        <span class="brand-name">DRS<span class="brand-amp">&amp;</span>DRAMA</span>
+        <span class="brand-sub">Speed · Statistics · Drama</span>
+      </a>
+
+      <nav class="nav" id="primary-nav" aria-label="Primary">
+        <a class="nav-link {% if active == 'home' %}is-active{% endif %}" href="{% url 'f1:home' %}">Home</a>
+        <a class="nav-link {% if active == 'races' %}is-active{% endif %}" href="{% url 'f1:races' %}">Races</a>
+        <a class="nav-link {% if active == 'drivers' %}is-active{% endif %}" href="{% url 'f1:drivers' %}">Drivers</a>
+        <a class="nav-link {% if active == 'teams' %}is-active{% endif %}" href="{% url 'f1:teams' %}">Teams</a>
+        <a class="nav-link {% if active == 'circuits' %}is-active{% endif %}" href="{% url 'f1:circuits' %}">Circuits</a>
+        <a class="nav-link {% if active == 'compare' %}is-active{% endif %}" href="{% url 'f1:compare' %}">Compare</a>
+        <a class="nav-link {% if active == 'records' %}is-active{% endif %}" href="{% url 'f1:records' %}">Records</a>
+        <a class="nav-link {% if active == 'drama' %}is-active{% endif %}" href="{% url 'f1:drama' %}">Drama</a>
+        <a class="nav-link {% if active == 'learn' %}is-active{% endif %}" href="{% url 'f1:learn' %}">Learn</a>
+      </nav>
+
+      <div class="header-meta">
+        <span class="season-flag"><span class="season-dot"></span>{{ latest_season }}</span>
+        <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <p class="brand-name brand-name--footer">DRS<span class="brand-amp">&amp;</span>DRAMA</p>
+        <p class="footer-tag">Where speed meets statistics.<br>Where racing meets drama.</p>
+        <p class="footer-note">An independent Formula 1 analytics and culture project. Not affiliated with Formula 1, the FIA or any team.</p>
+      </div>
+      <div class="footer-col">
+        <p class="footer-heading">Explore</p>
+        <a href="{% url 'f1:races' %}">Race calendar</a>
+        <a href="{% url 'f1:drivers' %}">Drivers</a>
+        <a href="{% url 'f1:teams' %}">Constructors</a>
+        <a href="{% url 'f1:circuits' %}">Circuits</a>
+      </div>
+      <div class="footer-col">
+        <p class="footer-heading">Go deeper</p>
+        <a href="{% url 'f1:compare' %}">Compare drivers</a>
+        <a href="{% url 'f1:records' %}">Records</a>
+        <a href="{% url 'f1:drama' %}">Rivalries</a>
+        <a href="{% url 'f1:learn' %}">F1 explained</a>
+      </div>
+      <div class="footer-col">
+        <p class="footer-heading">The data</p>
+        <p class="footer-copy">Every number is computed from the Ergast Formula 1 dataset: {{ total_races|default:"1,100" }}+ Grands Prix from 1950 to {{ latest_season }}.</p>
+        <p class="footer-copy footer-copy--mono">Championship rolls are official; live tables are calculated from race results.</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© {% now "Y" %} DRS &amp; DRAMA</span>
+      <span class="footer-bottom-right">Made for people who watch the timing screen.</span>
+    </div>
+  </footer>
+
+  <script src="{% static 'f1/js/main.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

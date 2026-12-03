@@ -1,0 +1,208 @@
+{% extends "f1/base.html" %}
+{% load f1_extras %}
+
+{% block title %}Compare — DRS &amp; DRAMA{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compare">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'f1:home' %}">Home</a><span>/</span><span>Compare</span>
+    </nav>
+    <p class="kicker">Head to head</p>
+    <h1 class="page-title">Compare<span class="text-red">.</span></h1>
+    <p class="page-lede">Put two careers on the same timing sheet. Titles, wins, podiums and every race of a season, side by side.</p>
+    <div class="mode-switch">
+      <a class="mode-tab {% if mode == 'driver' %}is-active{% endif %}" href="{% url 'f1:compare' %}?type=driver">Drivers</a>
+      <a class="mode-tab {% if mode == 'team' %}is-active{% endif %}" href="{% url 'f1:compare' %}?type=team">Constructors</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container">
+    <form class="compare-form" method="get" action="{% url 'f1:compare' %}">
+      <input type="hidden" name="type" value="{{ mode }}">
+      <div class="compare-field">
+        <label for="compare-a">{% if mode == 'driver' %}Driver A{% else %}Team A{% endif %}</label>
+        <select id="compare-a" name="a" data-autosubmit>
+          {% for option in options %}
+            {% if mode == 'driver' %}
+            <option value="{{ option.driver.id }}" {% if option.driver.id == id_a %}selected{% endif %}>{{ option.driver.name }}{% if option.titles %} · {{ option.titles }}× champion{% endif %}</option>
+            {% else %}
+            <option value="{{ option.constructor.id }}" {% if option.constructor.id == id_a %}selected{% endif %}>{{ option.constructor.name }}</option>
+            {% endif %}
+          {% endfor %}
+        </select>
+      </div>
+      <span class="compare-vs">VS</span>
+      <div class="compare-field">
+        <label for="compare-b">{% if mode == 'driver' %}Driver B{% else %}Team B{% endif %}</label>
+        <select id="compare-b" name="b" data-autosubmit>
+          {% for option in options %}
+            {% if mode == 'driver' %}
+            <option value="{{ option.driver.id }}" {% if option.driver.id == id_b %}selected{% endif %}>{{ option.driver.name }}{% if option.titles %} · {{ option.titles }}× champion{% endif %}</option>
+            {% else %}
+            <option value="{{ option.constructor.id }}" {% if option.constructor.id == id_b %}selected{% endif %}>{{ option.constructor.name }}</option>
+            {% endif %}
+          {% endfor %}
+        </select>
+      </div>
+      {% if shared_years %}
+      <div class="compare-field compare-field--year">
+        <label for="compare-year">Season</label>
+        <select id="compare-year" name="year" data-autosubmit>
+          {% for year in shared_years %}
+          <option value="{{ year }}" {% if year == selected_year %}selected{% endif %}>{{ year }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+      <button class="btn btn-primary" type="submit">Compare</button>
+    </form>
+
+    {% if profiles|length == 2 %}
+    <div class="vs-grid">
+      {% for profile in profiles %}
+      <div class="vs-card" style="--accent: {{ profile.color }}">
+        <span class="vs-tag">{% if mode == 'driver' %}{{ profile.nat }}{% else %}{{ profile.nat }}{% endif %}</span>
+        <span class="vs-code">{% if mode == 'driver' %}{{ profile.driver.code }}{% else %}{{ profile.constructor.name|slice:":3"|upper }}{% endif %}</span>
+        <a class="vs-name" href="{% if mode == 'driver' %}{% url 'f1:driver_detail' profile.driver.id %}{% else %}{% url 'f1:team_detail' profile.constructor.id %}{% endif %}">
+          {% if mode == 'driver' %}{{ profile.driver.name }}{% else %}{{ profile.constructor.name }}{% endif %}
+        </a>
+        <span class="vs-sub">{% if mode == 'driver' %}{{ profile.latest_team.name|default:"Independent" }} · {{ profile.career.titles }} titles{% else %}{{ profile.constructor.nationality }} · {{ profile.career.titles }} titles{% endif %}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="compare-panel panel">
+      <div class="panel-head">
+        <span class="panel-title">Career comparison</span>
+        <a class="link-muted" href="{% url 'f1:compare' %}?type={{ mode }}{% if id_b %}&a={{ id_b }}&b={{ id_a }}{% endif %}{% if shared_years %}&year={{ selected_year }}{% endif %}">Swap sides ⇄</a>
+      </div>
+      <div class="compare-legend">
+        <span class="legend-left">{% if mode == 'driver' %}{{ profiles.0.driver.name }}{% else %}{{ profiles.0.constructor.name }}{% endif %}</span>
+        <span class="legend-right">{% if mode == 'driver' %}{{ profiles.1.driver.name }}{% else %}{{ profiles.1.constructor.name }}{% endif %}</span>
+      </div>
+      <div class="metric-list">
+        {% for row in metric_rows %}
+        <div class="metric">
+          <div class="metric-values">
+            <span class="{% if row.left_leader %}is-leader{% endif %}">{{ row.left|floatformat:"-1" }}</span>
+            <span class="metric-label">{{ row.label }}</span>
+            <span class="{% if row.right_leader %}is-leader{% endif %}">{{ row.right|floatformat:"-1" }}</span>
+          </div>
+          <div class="metric-bars">
+            <div class="metric-bar metric-bar--left"><span style="width: {{ row.left_pct }}%"></span></div>
+            <div class="metric-bar metric-bar--right"><span style="width: {{ row.right_pct }}%"></span></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if mode == 'driver' and h2h %}
+    <div class="section-head section-head--compact">
+      <div>
+        <p class="kicker">{{ h2h.year }} head to head</p>
+        <h2>The season, race by race</h2>
+      </div>
+      <span class="section-note">{{ h2h.races }} rounds</span>
+    </div>
+
+    <div class="h2h-summary">
+      <div class="h2h-side" style="--accent: {{ profiles.0.color }}">
+        <span class="h2h-code">{{ profiles.0.driver.code }}</span>
+        <span class="h2h-name">{{ profiles.0.driver.surname }}</span>
+        <div class="h2h-stats">
+          <span><strong>{{ h2h.a.points|floatformat:"-1" }}</strong> pts</span>
+          <span><strong>{{ h2h.a.wins }}</strong> wins</span>
+          <span><strong>{{ h2h.a.podiums }}</strong> podiums</span>
+          <span><strong>{{ h2h.a.ahead }}</strong> races ahead</span>
+        </div>
+      </div>
+      <span class="h2h-vs">VS</span>
+      <div class="h2h-side h2h-side--right" style="--accent: {{ profiles.1.color }}">
+        <span class="h2h-code">{{ profiles.1.driver.code }}</span>
+        <span class="h2h-name">{{ profiles.1.driver.surname }}</span>
+        <div class="h2h-stats">
+          <span><strong>{{ h2h.b.points|floatformat:"-1" }}</strong> pts</span>
+          <span><strong>{{ h2h.b.wins }}</strong> wins</span>
+          <span><strong>{{ h2h.b.podiums }}</strong> podiums</span>
+          <span><strong>{{ h2h.b.ahead }}</strong> races ahead</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table h2h-table">
+        <thead>
+          <tr>
+            <th>Round</th><th>Grand Prix</th>
+            <th class="num">{{ profiles.0.driver.code }}</th><th class="num">{{ profiles.1.driver.code }}</th>
+            <th>Edge</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in h2h_races %}
+          <tr>
+            <td class="muted-cell">R{{ item.race.round }}</td>
+            <td><a class="race-link" href="{% url 'f1:race_detail' item.race.id %}">{{ item.race.name }}</a></td>
+            <td class="num">{% if item.a %}<span class="pos-num {% if item.a.positionOrder == 1 %}pos-gold{% elif item.a.positionOrder == 2 %}pos-silver{% elif item.a.positionOrder == 3 %}pos-bronze{% endif %}">{{ item.a.positionText }}</span>{% else %}—{% endif %}</td>
+            <td class="num">{% if item.b %}<span class="pos-num {% if item.b.positionOrder == 1 %}pos-gold{% elif item.b.positionOrder == 2 %}pos-silver{% elif item.b.positionOrder == 3 %}pos-bronze{% endif %}">{{ item.b.positionText }}</span>{% else %}—{% endif %}</td>
+            <td class="muted-cell">
+              {% if item.a and item.b %}
+                {% if item.a.positionOrder < item.b.positionOrder %}{{ profiles.0.driver.code }}{% else %}{{ profiles.1.driver.code }}{% endif %}
+              {% else %}—{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% elif mode == 'driver' %}
+    <div class="empty-page empty-page--inline">
+      <h3>No shared season selected</h3>
+      <p>These two drivers never raced in the same season in this dataset, or the selected year is unavailable. The career comparison above still applies.</p>
+    </div>
+    {% endif %}
+
+    {% if mode == 'team' and snapshot %}
+    <div class="section-head section-head--compact">
+      <div>
+        <p class="kicker">{{ snapshot.year }} snapshot</p>
+        <h2>This season, side by side</h2>
+      </div>
+      <a class="link-arrow" href="{% url 'f1:races' %}?season={{ snapshot.year }}">Full standings</a>
+    </div>
+    <div class="standings-grid">
+      <div class="panel standings-panel">
+        <div class="panel-head"><span class="panel-title">{{ profiles.0.constructor.name }}</span><span class="panel-note">{{ snapshot.year }}</span></div>
+        {% if snapshot.a %}
+        <div class="snapshot-row"><span>Championship position</span><strong>{{ snapshot.a.position|ordinal }}</strong></div>
+        <div class="snapshot-row"><span>Points</span><strong>{{ snapshot.a.points|floatformat:"-1" }}</strong></div>
+        <div class="snapshot-row"><span>Wins</span><strong>{{ snapshot.a.wins }}</strong></div>
+        <div class="snapshot-row"><span>Podiums</span><strong>{{ snapshot.a.podiums }}</strong></div>
+        {% else %}<p class="mini-empty">Did not compete in {{ snapshot.year }}.</p>{% endif %}
+      </div>
+      <div class="panel standings-panel">
+        <div class="panel-head"><span class="panel-title">{{ profiles.1.constructor.name }}</span><span class="panel-note">{{ snapshot.year }}</span></div>
+        {% if snapshot.b %}
+        <div class="snapshot-row"><span>Championship position</span><strong>{{ snapshot.b.position|ordinal }}</strong></div>
+        <div class="snapshot-row"><span>Points</span><strong>{{ snapshot.b.points|floatformat:"-1" }}</strong></div>
+        <div class="snapshot-row"><span>Wins</span><strong>{{ snapshot.b.wins }}</strong></div>
+        <div class="snapshot-row"><span>Podiums</span><strong>{{ snapshot.b.podiums }}</strong></div>
+        {% else %}<p class="mini-empty">Did not compete in {{ snapshot.year }}.</p>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-page empty-page--inline">
+      <h2>Pick two different entries</h2>
+      <p>The comparison needs two distinct drivers or teams. Choose again from the selectors above.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

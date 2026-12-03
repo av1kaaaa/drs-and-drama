@@ -1,0 +1,154 @@
+{% extends "f1/base.html" %}
+{% load f1_extras %}
+
+{% block title %}{{ profile.driver.name }} — DRS &amp; DRAMA{% endblock %}
+
+{% block content %}
+<section class="profile-hero" style="--accent: {{ profile.color }}">
+  <div class="profile-ghost" aria-hidden="true">{{ profile.driver.code }}</div>
+  <div class="container profile-hero-inner">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'f1:home' %}">Home</a><span>/</span>
+      <a href="{% url 'f1:drivers' %}">Drivers</a><span>/</span>
+      <span>{{ profile.driver.surname }}</span>
+    </nav>
+    <div class="profile-heading">
+      <div>
+        <p class="kicker">{{ profile.nat }} · {{ profile.driver.nationality }}{% if profile.age %} · {{ profile.age }} years old{% endif %}</p>
+        <h1 class="profile-name">{{ profile.driver.forename }}<br><span>{{ profile.driver.surname }}</span></h1>
+        <p class="profile-sub">
+          {% if profile.latest_team %}{{ profile.latest_team.name }}{% else %}Independent{% endif %}
+          {% if profile.career.titles %} · {{ profile.career.titles }}× world champion{% endif %}
+        </p>
+        <div class="profile-actions">
+          <a class="btn btn-primary" href="{% url 'f1:compare' %}?type=driver&a={{ profile.driver.id }}">Compare this driver</a>
+          <a class="btn btn-ghost" href="{% url 'f1:drivers' %}">All drivers</a>
+        </div>
+      </div>
+      <div class="profile-number">
+        <span class="profile-number-label">Car number</span>
+        <span class="profile-number-value">{{ profile.driver.number|default:profile.driver.code }}</span>
+        <span class="profile-number-team">{{ profile.latest_team.name|default:"—" }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container">
+    <div class="stat-grid">
+      <div class="stat-tile stat-tile--accent">
+        <span class="stat-label">World titles</span>
+        <span class="stat-value">{{ profile.career.titles }}</span>
+        <span class="stat-sub">{{ profile.career.champion_years|join:" · "|default:"—" }}</span>
+      </div>
+      <div class="stat-tile"><span class="stat-label">Race wins</span><span class="stat-value">{{ profile.career.wins }}</span><span class="stat-sub">{{ profile.win_rate }}% win rate</span></div>
+      <div class="stat-tile"><span class="stat-label">Podiums</span><span class="stat-value">{{ profile.career.podiums }}</span><span class="stat-sub">{{ profile.podium_rate }}% of starts</span></div>
+      <div class="stat-tile"><span class="stat-label">Pole positions</span><span class="stat-value">{{ profile.career.poles }}</span><span class="stat-sub">Since 1994</span></div>
+      <div class="stat-tile"><span class="stat-label">Race starts</span><span class="stat-value">{{ profile.career.starts }}</span><span class="stat-sub">{{ profile.career.seasons|length }} seasons</span></div>
+      <div class="stat-tile"><span class="stat-label">Career points</span><span class="stat-value">{{ profile.career.points|floatformat:"-1" }}</span><span class="stat-sub">Raw race points</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="split-grid split-grid--wide">
+      <div>
+        <div class="section-head section-head--compact">
+          <div>
+            <p class="kicker">Year by year</p>
+            <h2>Career arc</h2>
+          </div>
+          <span class="section-note">{{ profile.seasons|length }} seasons</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Season</th><th>Team</th><th class="num">Pos</th><th class="num">Wins</th><th class="num">Podiums</th><th class="num">Points</th></tr>
+            </thead>
+            <tbody>
+              {% for row in profile.seasons %}
+              <tr>
+                <td><a class="year-link" href="{% url 'f1:races' %}?season={{ row.year }}">{{ row.year }}</a></td>
+                <td class="muted-cell">{{ row.team.name }}</td>
+                <td class="num"><span class="pos-chip">{{ row.position|ordinal }}</span></td>
+                <td class="num">{{ row.wins }}</td>
+                <td class="num">{{ row.podiums }}</td>
+                <td class="num strong">{{ row.points|floatformat:"-1" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="profile-rail">
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Teams</span><span class="panel-note">{{ profile.teams|length }}</span></div>
+          <div class="timeline">
+            {% for entry in profile.teams %}
+            <a class="timeline-row" href="{% url 'f1:team_detail' entry.constructor.id %}">
+              <span class="timeline-dot" style="--accent: {{ entry.constructor.color }}"></span>
+              <span class="timeline-main">
+                <span class="timeline-name">{{ entry.constructor.name }}</span>
+                <span class="timeline-sub">{{ entry.years.0 }}–{{ entry.years|last }}</span>
+              </span>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Career profile</span></div>
+          <div class="meter-row"><span>Win rate</span><strong>{{ profile.win_rate }}%</strong></div>
+          <div class="meter"><span style="width: {{ profile.win_rate }}%"></span></div>
+          <div class="meter-row"><span>Podium rate</span><strong>{{ profile.podium_rate }}%</strong></div>
+          <div class="meter"><span style="width: {{ profile.podium_rate }}%"></span></div>
+          <div class="meter-row"><span>DNFs</span><strong>{{ profile.career.dnfs }}</strong></div>
+          <div class="meter"><span style="width: {{ profile.career.dnfs|percent_of:profile.career.starts }}%"></span></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Milestones</span></div>
+          <div class="milestone"><span>Debut</span><strong>{{ profile.career.first.name }} {{ profile.career.first.year }}</strong></div>
+          <div class="milestone"><span>Last start</span><strong>{{ profile.career.last.name }} {{ profile.career.last.year }}</strong></div>
+          <div class="milestone"><span>Best finish</span><strong>{% if profile.career.best %}{{ profile.career.best|ordinal }}{% else %}—{% endif %}</strong></div>
+          <div class="milestone"><span>Fastest laps</span><strong>{{ profile.career.fastestLaps }}</strong></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Most recent first</p>
+        <h2>Last results</h2>
+      </div>
+      <span class="section-note">Latest 12 starts</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Season</th><th>Grand Prix</th><th>Team</th><th class="num">Grid</th><th class="num">Finish</th><th class="num">Points</th></tr>
+        </thead>
+        <tbody>
+          {% for entry in profile.recent %}
+          <tr>
+            <td class="muted-cell">{{ entry.race.year }}</td>
+            <td><a class="race-link" href="{% url 'f1:race_detail' entry.race.id %}">{{ entry.race.name }}</a></td>
+            <td class="muted-cell">{{ entry.constructor.name }}</td>
+            <td class="num">{{ entry.result.grid }}</td>
+            <td class="num"><span class="pos-num {% if entry.result.positionOrder == 1 %}pos-gold{% elif entry.result.positionOrder == 2 %}pos-silver{% elif entry.result.positionOrder == 3 %}pos-bronze{% endif %}">{{ entry.result.positionText }}</span></td>
+            <td class="num strong">{{ entry.result.points|floatformat:"-1" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

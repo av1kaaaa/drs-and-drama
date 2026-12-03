@@ -1,0 +1,103 @@
+{% extends "f1/base.html" %}
+{% load f1_extras %}
+
+{% block title %}{{ profile.circuit.name }} — DRS &amp; DRAMA{% endblock %}
+
+{% block content %}
+<section class="profile-hero profile-hero--circuit">
+  <div class="profile-ghost" aria-hidden="true">{{ profile.nat }}</div>
+  <div class="container profile-hero-inner">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'f1:home' %}">Home</a><span>/</span>
+      <a href="{% url 'f1:circuits' %}">Circuits</a><span>/</span>
+      <span>{{ profile.circuit.name }}</span>
+    </nav>
+    <div class="profile-heading">
+      <div>
+        <p class="kicker">{{ profile.nat }} · {{ profile.circuit.location }}, {{ profile.circuit.country }}</p>
+        <h1 class="profile-name">{{ profile.circuit.name }}</h1>
+        <p class="profile-sub">Grands Prix held here since {{ profile.first_year }} · {{ profile.total_races }} World Championship races</p>
+        <div class="profile-actions">
+          <a class="btn btn-primary" href="{% url 'f1:circuits' %}">All circuits</a>
+          {% if profile.circuit.lat is not None %}
+          <a class="btn btn-ghost" href="https://www.openstreetmap.org/?mlat={{ profile.circuit.lat }}&mlon={{ profile.circuit.lng }}#map=14/{{ profile.circuit.lat }}/{{ profile.circuit.lng }}" target="_blank" rel="noopener">View location</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="profile-number">
+        <span class="profile-number-label">Race weekends</span>
+        <span class="profile-number-value">{{ profile.total_races }}</span>
+        <span class="profile-number-team">{{ profile.first_year }} — {{ profile.last_year }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container">
+    <div class="stat-grid stat-grid--five">
+      <div class="stat-tile stat-tile--accent"><span class="stat-label">Most wins</span><span class="stat-value stat-value--text">{{ profile.top_driver.name|default:"—" }}</span><span class="stat-sub">{{ profile.top_driver_wins }} victories</span></div>
+      <div class="stat-tile"><span class="stat-label">Best team</span><span class="stat-value stat-value--text">{{ profile.top_team.name|default:"—" }}</span><span class="stat-sub">{{ profile.top_team_wins }} wins</span></div>
+      <div class="stat-tile"><span class="stat-label">Latest winner</span><span class="stat-value stat-value--text">{% if profile.latest %}{{ profile.latest.driver.name }}{% else %}—{% endif %}</span><span class="stat-sub">{{ profile.last_year }}</span></div>
+      <div class="stat-tile"><span class="stat-label">Fastest lap</span><span class="stat-value stat-value--text">{% if profile.fastest %}{{ profile.fastest.result.fastestLapSpeed }}<small> km/h</small>{% else %}—{% endif %}</span><span class="stat-sub">{% if profile.fastest %}{{ profile.fastest.driver.surname }} · {{ profile.fastest.race.year }}{% endif %}</span></div>
+      <div class="stat-tile"><span class="stat-label">Last race</span><span class="stat-value stat-value--text">{% if profile.latest %}{{ profile.latest.race.name }}{% else %}—{% endif %}</span><span class="stat-sub">{{ profile.last_year }}</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="split-grid split-grid--wide">
+      <div>
+        <div class="section-head section-head--compact">
+          <div>
+            <p class="kicker">Recent editions</p>
+            <h2>Winners here</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Year</th><th>Grand Prix</th><th>Winner</th><th class="hide-sm">Team</th><th class="hide-sm">Pole</th></tr></thead>
+            <tbody>
+              {% for edition in profile.editions %}
+              <tr>
+                <td class="muted-cell">{{ edition.race.year }}</td>
+                <td><a class="race-link" href="{% url 'f1:race_detail' edition.race.id %}">{{ edition.race.name }}</a></td>
+                <td><a class="driver-link" href="{% url 'f1:driver_detail' edition.driver.id %}">{{ edition.driver.name }}</a></td>
+                <td class="muted-cell hide-sm">{{ edition.constructor.name }}</td>
+                <td class="muted-cell hide-sm">{% if edition.pole %}{{ edition.pole.driver.surname }}{% else %}—{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Showing the most recent {{ profile.editions|length }} editions held at this circuit.</p>
+      </div>
+
+      <aside class="profile-rail">
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Circuit details</span></div>
+          <div class="milestone"><span>Location</span><strong>{{ profile.circuit.location }}</strong></div>
+          <div class="milestone"><span>Country</span><strong>{{ profile.circuit.country }}</strong></div>
+          <div class="milestone"><span>First Grand Prix</span><strong>{{ profile.first_year }}</strong></div>
+          <div class="milestone"><span>Race weekends</span><strong>{{ profile.total_races }}</strong></div>
+          <div class="milestone"><span>Coordinates</span><strong>{{ profile.circuit.lat }}, {{ profile.circuit.lng }}</strong></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">All editions</span><span class="panel-note">{{ profile.total_races }}</span></div>
+          <div class="edition-list">
+            {% for item in profile.races|slice:":12" %}
+            <a class="edition-row" href="{% url 'f1:race_detail' item.race.id %}">
+              <span class="edition-year">{{ item.race.year }}</span>
+              <span class="edition-name">{{ item.winner.surname|default:"—" }}</span>
+              <span class="edition-arrow" aria-hidden="true">→</span>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

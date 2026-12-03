@@ -1,0 +1,167 @@
+{% extends "f1/base.html" %}
+{% load f1_extras %}
+
+{% block title %}{{ race.year }} {{ race.name }} — DRS &amp; DRAMA{% endblock %}
+
+{% block content %}
+<section class="race-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'f1:home' %}">Home</a><span>/</span>
+      <a href="{% url 'f1:races' %}?season={{ race.year }}">{{ race.year }} season</a><span>/</span>
+      <span>Round {{ race.round }}</span>
+    </nav>
+    <div class="race-hero-grid">
+      <div>
+        <p class="kicker">Round {{ race.round }} · {{ race.date|date:"Y" }}</p>
+        <h1 class="page-title">{{ race.name }}</h1>
+        <p class="race-hero-meta">{{ circuit.name }} · {{ circuit.location }}, {{ circuit.country }} · {{ race.date|date:"j F Y" }}</p>
+        <div class="race-tags">
+          <span class="badge {% if completed %}badge--green{% else %}badge--outline{% endif %}">{% if completed %}Classified{% else %}Upcoming{% endif %}</span>
+          {% if race.has_sprint %}<span class="badge">Sprint weekend</span>{% endif %}
+          <span class="badge badge--outline">{{ results|length }} cars</span>
+        </div>
+      </div>
+      <div class="race-nav">
+        {% if previous_races %}
+        <a class="race-nav-link" href="{% url 'f1:race_detail' previous_races.id %}"><small>Previous round</small><span>{{ previous_races.name }}</span></a>
+        {% endif %}
+        {% if next_race %}
+        <a class="race-nav-link" href="{% url 'f1:race_detail' next_race.id %}"><small>Next round</small><span>{{ next_race.name }}</span></a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if completed %}
+<section class="section section-tight">
+  <div class="container">
+    <div class="podium-grid">
+      {% for step in podium %}
+      <a class="podium-card podium-card--{{ forloop.counter }}" href="{% url 'f1:driver_detail' step.driver.id %}" style="--accent: {{ step.constructor.color }}">
+        <span class="podium-card-pos">{{ forloop.counter }}</span>
+        <span class="podium-card-code">{{ step.driver.code }}</span>
+        <span class="podium-card-name">{{ step.driver.name }}</span>
+        <span class="podium-card-team">{{ step.constructor.name }}</span>
+        <span class="podium-card-time">{{ step.result.time|default:"DNF" }}</span>
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="session-strip">
+      <div class="session-item">
+        <span class="session-label">Pole position</span>
+        {% if pole %}
+        <a class="session-value" href="{% url 'f1:driver_detail' pole.driver.id %}">{{ pole.driver.name }}</a>
+        <span class="session-sub">{{ pole.quali.q3|default:pole.quali.q2|default:pole.quali.q1|default:"—" }}</span>
+        {% else %}
+        <span class="session-value">Not available</span>
+        {% endif %}
+      </div>
+      <div class="session-item">
+        <span class="session-label">Fastest lap</span>
+        {% if fastest %}
+        <a class="session-value" href="{% url 'f1:driver_detail' fastest.driver.id %}">{{ fastest.driver.name }}</a>
+        <span class="session-sub">{{ fastest.result.fastestLapTime }} · lap {{ fastest.result.fastestLap }}</span>
+        {% else %}
+        <span class="session-value">Not available</span>
+        {% endif %}
+      </div>
+      <div class="session-item">
+        <span class="session-label">Race distance</span>
+        <span class="session-value">{{ podium.0.result.laps|default:"—" }} laps</span>
+        <span class="session-sub">{{ circuit.name }}</span>
+      </div>
+      <div class="session-item">
+        <span class="session-label">Circuit</span>
+        <a class="session-value" href="{% url 'f1:circuit_detail' circuit.id %}">{{ circuit.name }}</a>
+        <span class="session-sub">{{ circuit.country }} · {{ circuit.location }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Provisional classification</p>
+        <h2>Race result</h2>
+      </div>
+      <span class="section-note">{{ results|length }} classified</span>
+    </div>
+    {% include "f1/_results_table.html" %}
+  </div>
+</section>
+{% else %}
+<section class="section">
+  <div class="container empty-page">
+    <p class="kicker">Upcoming</p>
+    <h2>This Grand Prix has not run yet.</h2>
+    <p class="lede">The {{ race.year }} calendar is loaded, but there are no results to analyse. Check the previous rounds or the championship standings.</p>
+    <a class="btn btn-primary" href="{% url 'f1:races' %}?season={{ race.year }}">Back to the season</a>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="split-grid">
+      <div>
+        <div class="section-head section-head--compact">
+          <div>
+            <p class="kicker">History</p>
+            <h2>Previous winners here</h2>
+          </div>
+        </div>
+        <div class="history-list">
+          {% for edition in previous_editions %}
+          <a class="history-row" href="{% url 'f1:race_detail' edition.race.id %}">
+            <span class="history-year">{{ edition.race.year }}</span>
+            <span class="history-main">
+              <span class="history-name">{{ edition.driver.name }}</span>
+              <span class="history-sub">{{ edition.constructor.name }}</span>
+            </span>
+            <span class="history-arrow" aria-hidden="true">→</span>
+          </a>
+          {% empty %}
+          <p class="mini-empty">No previous editions of this Grand Prix in the dataset.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div>
+        <div class="section-head section-head--compact">
+          <div>
+            <p class="kicker">After round {{ race.round }}</p>
+            <h2>Championship picture</h2>
+          </div>
+          <a class="link-arrow" href="{% url 'f1:races' %}?season={{ race.year }}">Full table</a>
+        </div>
+        <div class="panel">
+          <table class="data-table compact">
+            <tbody>
+              {% for row in standings.drivers|slice:":5" %}
+              <tr>
+                <td class="pos-cell">{{ row.position }}</td>
+                <td>
+                  <a class="table-driver" href="{% url 'f1:driver_detail' row.driver.id %}">
+                    <span class="team-stripe" style="--accent: {{ row.team.color }}"></span>
+                    <span class="code">{{ row.driver.code }}</span> {{ row.driver.surname }}
+                  </a>
+                </td>
+                <td class="num strong">{{ row.points|floatformat:"-1" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <div class="panel-foot">
+            <span class="panel-note">Calculated from all classified rounds</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

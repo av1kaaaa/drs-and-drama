@@ -1,0 +1,84 @@
+{% extends "f1/base.html" %}
+{% load static %}
+
+{% block title %}Learn Formula 1 — DRS &amp; DRAMA{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--learn">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'f1:home' %}">Home</a><span>/</span><span>Learn</span>
+    </nav>
+    <div class="learn-hero-grid">
+      <div>
+        <p class="kicker">The beginner's paddock pass</p>
+        <h1 class="page-title">Formula 1,<br>explained<span class="text-red">.</span></h1>
+        <p class="page-lede">Six topics, no jargon. Enough to follow a race weekend, understand the strategy calls and argue about them properly.</p>
+      </div>
+      <div class="learn-hero-card">
+        <p class="card-label">The one-paragraph version</p>
+        <p>Twenty drivers, ten teams, one championship. Cars are built by the teams and raced on circuits around the world. Points are awarded for finishing positions, and the driver and team with the most points after the final race are champions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="learn-layout">
+      <aside class="learn-nav">
+        <p class="card-label">In this guide</p>
+        {% for section in sections %}
+        <a class="learn-nav-link" href="#{{ section.id }}"><span>{{ section.num }}</span>{{ section.title }}</a>
+        {% endfor %}
+        <div class="learn-nav-note">
+          <p>Want the numbers instead?</p>
+          <a class="link-arrow" href="{% url 'f1:records' %}">Open the record book →</a>
+        </div>
+      </aside>
+
+      <div class="learn-content">
+        {% for section in sections %}
+        <article class="learn-section" id="{{ section.id }}">
+          <div class="learn-section-head">
+            <span class="learn-num">{{ section.num }}</span>
+            <div>
+              <h2>{{ section.title }}</h2>
+              <p class="learn-subtitle">{{ section.subtitle }}</p>
+            </div>
+          </div>
+          <p class="lede">{{ section.intro }}</p>
+          {% for paragraph in section.body %}<p>{{ paragraph }}</p>{% endfor %}
+          <div class="fact-row">
+            {% for fact in section.facts %}
+            <span class="fact">{{ fact }}</span>
+            {% endfor %}
+          </div>
+          {% if section.id == 'drs' %}
+          <div class="wing-diagram" aria-hidden="true">
+            <span class="wing-label">Rear wing · DRS closed</span>
+            <div class="wing wing--closed"><span class="wing-flap"></span><span class="wing-main"></span></div>
+            <span class="wing-label wing-label--active">DRS open · drag reduced</span>
+            <div class="wing wing--open"><span class="wing-flap"></span><span class="wing-main"></span></div>
+            <span class="wing-note">A flap in the rear wing opens on designated straights when a car is within one second of the car ahead.</span>
+          </div>
+          {% endif %}
+        </article>
+        {% endfor %}
+
+        <div class="learn-cta-block">
+          <div>
+            <p class="kicker">Ready to use it?</p>
+            <h2>Now go and watch a race.</h2>
+            <p class="page-lede">Pick a season, open a Grand Prix and read the classification. The fastest way to learn the sport is to look at the results.</p>
+          </div>
+          <div class="learn-cta-actions">
+            <a class="btn btn-primary" href="{% url 'f1:races' %}">Open the calendar</a>
+            <a class="btn btn-ghost" href="{% url 'f1:compare' %}">Compare two drivers</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

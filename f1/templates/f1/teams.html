@@ -1,0 +1,107 @@
+{% extends "f1/base.html" %}
+{% load f1_extras %}
+
+{% block title %}Constructors — DRS &amp; DRAMA{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'f1:home' %}">Home</a><span>/</span><span>Teams</span>
+    </nav>
+    <p class="kicker">The garages behind the glory</p>
+    <h1 class="page-title">Constructors<span class="text-red">.</span></h1>
+    <p class="page-lede">{{ total }} teams have built a car and scored a World Championship start. Every title since 1958 lives here.</p>
+    <div class="page-stat-row">
+      <div><strong>{{ total }}</strong><span>Constructors</span></div>
+      <div><strong>{{ champions|length }}</strong><span>Champion teams</span></div>
+      <div><strong>68</strong><span>Constructors' titles</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">The powerhouse garages</p>
+        <h2>Champion constructors</h2>
+      </div>
+      <span class="section-note">By titles, then wins</span>
+    </div>
+    <div class="team-feature-grid">
+      {% for row in champions %}
+      <a class="team-feature" href="{% url 'f1:team_detail' row.constructor.id %}" style="--accent: {{ row.color }}">
+        <span class="team-feature-stripe"></span>
+        <span class="team-feature-titles">{{ row.titles }}<small>titles</small></span>
+        <span class="team-feature-name">{{ row.constructor.name }}</span>
+        <span class="team-feature-meta">{{ row.nat }} · {{ row.career.wins }} wins · {{ row.career.starts }} starts</span>
+        <span class="team-feature-years">{{ row.career.champion_years|join:" · " }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Complete archive</p>
+        <h2>All constructors</h2>
+      </div>
+      <span class="section-note" id="team-count">{{ total }} teams</span>
+    </div>
+    <div class="toolbar">
+      <label class="search-field" for="team-search">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input type="search" id="team-search" placeholder="Search a team or nationality…" data-filter-target="#team-table" autocomplete="off">
+      </label>
+      <div class="sort-group" data-sort-target="#team-table">
+        <button class="chip is-active" data-sort="default">Default</button>
+        <button class="chip" data-sort="titles">Titles</button>
+        <button class="chip" data-sort="wins">Wins</button>
+        <button class="chip" data-sort="starts">Starts</button>
+        <button class="chip" data-sort="name">A–Z</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table directory-table" id="team-table">
+        <thead>
+          <tr>
+            <th>Constructor</th>
+            <th class="hide-sm">Nationality</th>
+            <th class="num">Titles</th>
+            <th class="num">Wins</th>
+            <th class="num hide-sm">Podiums</th>
+            <th class="num">Starts</th>
+            <th class="num hide-sm">Points</th>
+            <th aria-label="Open"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr data-name="{{ row.constructor.name|lower }} {{ row.constructor.nationality|default:''|lower }}"
+              data-titles="{{ row.titles }}" data-wins="{{ row.career.wins }}" data-starts="{{ row.career.starts }}">
+            <td>
+              <a class="table-team" href="{% url 'f1:team_detail' row.constructor.id %}">
+                <span class="team-stripe" style="--accent: {{ row.color }}"></span>{{ row.constructor.name }}
+              </a>
+            </td>
+            <td class="muted-cell hide-sm">{{ row.nat }} · {{ row.constructor.nationality }}</td>
+            <td class="num">{% if row.titles %}<span class="title-badge">{{ row.titles }}</span>{% else %}<span class="muted-cell">—</span>{% endif %}</td>
+            <td class="num">{{ row.career.wins }}</td>
+            <td class="num hide-sm">{{ row.career.podiums }}</td>
+            <td class="num">{{ row.career.starts }}</td>
+            <td class="num hide-sm">{{ row.career.points|floatformat:"-1" }}</td>
+            <td class="chevron-cell" aria-hidden="true">→</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="table-caption">Includes every constructor that has entered a World Championship race, including privateers and one-off entries.</p>
+  </div>
+</section>
+{% endblock %}

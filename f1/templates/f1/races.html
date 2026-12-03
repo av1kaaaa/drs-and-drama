@@ -1,0 +1,182 @@
+{% extends "f1/base.html" %}
+{% load f1_extras %}
+
+{% block title %}{{ season_year }} Formula 1 season — DRS &amp; DRAMA{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'f1:home' %}">Home</a><span>/</span><span>Races</span>
+    </nav>
+    <div class="page-hero-row">
+      <div>
+        <p class="kicker">World Championship</p>
+        <h1 class="page-title">The {{ season_year }} season<span class="text-red">.</span></h1>
+        <p class="page-lede">{{ season.races|length }} rounds classified · {{ season.winner_drivers }} different winners · {{ season.winner_teams }} winning teams</p>
+      </div>
+      <form class="season-form" method="get" action="{% url 'f1:races' %}">
+        <label for="season-select">Season</label>
+        <select id="season-select" name="season" data-autosubmit>
+          {% for year in years %}
+          <option value="{{ year }}" {% if year == season_year %}selected{% endif %}>{{ year }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container">
+    <div class="champion-grid">
+      <div class="champion-card" style="--accent: {{ season.champion_team.color|default:'#E10600' }}">
+        <p class="card-label">{% if season.official %}Drivers' champion{% else %}Points leader{% endif %}</p>
+        <div class="champion-row">
+          <span class="champion-code">{{ season.champion.code }}</span>
+          <div>
+            <p class="champion-name">{{ season.champion.name }}</p>
+            <p class="champion-meta">{{ season.champion.nationality }}</p>
+          </div>
+          <span class="champion-value">{{ season.drivers.0.points|floatformat:"-1" }}<small>PTS</small></span>
+        </div>
+      </div>
+      <div class="champion-card" style="--accent: {{ season.constructor_champion.color }}">
+        <p class="card-label">{% if season.official %}Constructors' champion{% else %}Leading constructor{% endif %}</p>
+        <div class="champion-row">
+          <span class="champion-code">{{ season.constructor_champion.name|slice:":3"|upper }}</span>
+          <div>
+            <p class="champion-name">{{ season.constructor_champion.name }}</p>
+            <p class="champion-meta">{{ season.constructor_champion.nationality }}</p>
+          </div>
+          <span class="champion-value">{{ season.teams.0.points|floatformat:"-1" }}<small>PTS</small></span>
+        </div>
+      </div>
+      <div class="champion-card champion-card--plain">
+        <p class="card-label">Season at a glance</p>
+        <div class="champion-facts">
+          <span><strong>{{ season.races|length }}</strong> races</span>
+          <span><strong>{{ season.drivers|length }}</strong> drivers</span>
+          <span><strong>{{ season.teams|length }}</strong> teams</span>
+        </div>
+        <a class="link-arrow" href="{% url 'f1:records' %}">Season records <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Round by round</p>
+        <h2>Race calendar</h2>
+      </div>
+      <span class="section-note">{{ calendar|length }} Grands Prix</span>
+    </div>
+
+    <div class="calendar">
+      {% for item in calendar %}
+      <a class="calendar-row {% if not item.completed %}is-upcoming{% endif %}" href="{% url 'f1:race_detail' item.race.id %}">
+        <span class="cal-round">
+          <small>R{{ item.race.round }}</small>
+          <strong>{{ item.race.date|date:"d" }}</strong>
+          <small>{{ item.race.date|date:"M" }}</small>
+        </span>
+        <span class="cal-main">
+          <span class="cal-name">{{ item.race.name }}</span>
+          <span class="cal-circuit">{{ item.circuit.name }} · {{ item.circuit.location }}, {{ item.circuit.country }}</span>
+        </span>
+        <span class="cal-winner">
+          {% if item.completed %}
+            <span class="cal-winner-label">Winner</span>
+            <span class="cal-winner-name"><span class="team-dot" style="--accent: {{ item.winner_team.color }}"></span>{{ item.winner.name }}</span>
+          {% else %}
+            <span class="badge badge--outline">Upcoming</span>
+          {% endif %}
+        </span>
+        <span class="cal-arrow" aria-hidden="true">→</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Championship tables</p>
+        <h2>{{ season_year }} standings</h2>
+      </div>
+      <span class="section-note">Sorted by points, then wins</span>
+    </div>
+
+    <div class="standings-grid standings-grid--wide">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Drivers' championship</span>
+          <span class="panel-note">{{ season.drivers|length }} drivers</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Pos</th><th>Driver</th><th class="hide-sm">Nationality</th><th>Team</th><th class="num">Wins</th><th class="num hide-sm">Podiums</th><th class="num">Points</th></tr>
+            </thead>
+            <tbody>
+              {% for row in season.drivers %}
+              <tr>
+                <td class="pos-cell">{{ row.position }}</td>
+                <td>
+                  <a class="table-driver" href="{% url 'f1:driver_detail' row.driver.id %}">
+                    <span class="team-stripe" style="--accent: {{ row.team.color }}"></span>
+                    <span class="code">{{ row.driver.code }}</span>
+                    <span class="driver-name">{{ row.driver.name }}</span>
+                  </a>
+                </td>
+                <td class="muted-cell hide-sm">{{ row.driver.nationality }}</td>
+                <td class="muted-cell">{{ row.team.name }}</td>
+                <td class="num">{{ row.wins }}</td>
+                <td class="num hide-sm">{{ row.podiums }}</td>
+                <td class="num strong">{{ row.points|floatformat:"-1" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Constructors' championship</span>
+          <span class="panel-note">{{ season.teams|length }} teams</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Pos</th><th>Team</th><th class="hide-sm">Drivers</th><th class="num">Wins</th><th class="num">Points</th></tr>
+            </thead>
+            <tbody>
+              {% for row in season.teams %}
+              <tr>
+                <td class="pos-cell">{{ row.position }}</td>
+                <td>
+                  <a class="table-team" href="{% url 'f1:team_detail' row.constructor.id %}">
+                    <span class="team-stripe" style="--accent: {{ row.constructor.color }}"></span>{{ row.constructor.name }}
+                  </a>
+                </td>
+                <td class="muted-cell hide-sm">
+                  {% for d in row.drivers %}{{ d.surname }}{% if not forloop.last %} · {% endif %}{% endfor %}
+                </td>
+                <td class="num">{{ row.wins }}</td>
+                <td class="num strong">{{ row.points|floatformat:"-1" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
