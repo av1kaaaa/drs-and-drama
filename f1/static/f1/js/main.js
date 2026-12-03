@@ -237,30 +237,22 @@
     });
   }
 
-  /* ---------- Driver cards: first click opens the summary ---------- */
+  /* ---------- Driver cards: the photo flips over to the summary ---------- */
   document.querySelectorAll(".photo-card").forEach(function (card) {
-    var overlay = card.querySelector(".photo-card-overlay");
-    var link = card.querySelector(".photo-card-link");
-    if (!overlay) return;
+    var front = card.querySelector(".photo-card-front");
+    if (!front) return;
 
-    card.addEventListener("click", function (event) {
-      if (card.classList.contains("is-open")) return;
+    front.addEventListener("click", function (event) {
+      if (card.classList.contains("is-flipped")) return;
       event.preventDefault();
-      card.classList.add("is-open");
-      overlay.hidden = false;
-    });
-
-    overlay.addEventListener("click", function () {
-      if (link) window.location.href = link.getAttribute("href");
+      card.classList.add("is-flipped");
     });
   });
 
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape") return;
-    document.querySelectorAll(".photo-card.is-open").forEach(function (card) {
-      card.classList.remove("is-open");
-      var overlay = card.querySelector(".photo-card-overlay");
-      if (overlay) overlay.hidden = true;
+    document.querySelectorAll(".photo-card.is-flipped").forEach(function (card) {
+      card.classList.remove("is-flipped");
     });
   });
 

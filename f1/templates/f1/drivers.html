@@ -72,46 +72,50 @@
       <article class="photo-card{% if row.active %} photo-card--active{% endif %}"
                style="--accent: {{ row.color }}"
                data-name="{{ row.driver.name|lower }} {{ row.team.name|default:''|lower }} {{ row.nat|lower }}"
-               data-titles="{{ row.titles }}" data-wins="{{ row.career.wins }}" data-starts="{{ row.career.starts }}">
-        <a class="photo-card-link" href="{% url 'f1:driver_detail' row.driver.id %}">
-          <div class="photo-card-media">
-            {% if row.photo %}
-            <img src="{% static row.photo.file %}" alt="{{ row.driver.name }}" loading="lazy" width="480" height="640">
-            {% else %}
-            <span class="photo-card-monogram">{{ row.driver.code }}</span>
-            {% endif %}
-            <span class="photo-card-index">{{ forloop.counter|stringformat:"03d" }}</span>
-            {% if row.titles %}<span class="photo-card-crown">{{ row.titles }}×</span>{% endif %}
-            <span class="photo-card-status{% if row.active %} is-active{% endif %}">{{ row.active|yesno:"Active,Retired" }}</span>
-          </div>
-          <div class="photo-card-body">
-            <span class="photo-card-team">{{ row.team.name|default:"Independent" }}</span>
-            <h3 class="photo-card-name">{{ row.driver.forename }} <strong>{{ row.driver.surname }}</strong></h3>
-            <span class="photo-card-meta">{{ row.nat }} · {{ row.career.starts }} starts · {{ row.career.wins }} wins</span>
-          </div>
-        </a>
+               data-titles="{{ row.titles }}" data-wins="{{ row.career.wins }}" data-starts="{{ row.career.starts }}"
+               data-last="{{ row.career.last.year }}" data-active="{% if row.active %}1{% else %}0{% endif %}">
+        <div class="photo-card-inner">
+          <a class="photo-card-face photo-card-front photo-card-link"
+             href="{% url 'f1:driver_detail' row.driver.id %}">
+            <div class="photo-card-media">
+              {% if row.photo %}
+              <img src="{% static row.photo.file %}" alt="{{ row.driver.name }}" loading="lazy" width="480" height="640">
+              {% else %}
+              <span class="photo-card-monogram">{{ row.driver.code }}</span>
+              {% endif %}
+              <span class="photo-card-index">{{ forloop.counter|stringformat:"03d" }}</span>
+              {% if row.titles %}<span class="photo-card-crown">{{ row.titles }}×</span>{% endif %}
+              <span class="photo-card-status{% if row.active %} is-active{% endif %}">{{ row.active|yesno:"Active,Retired" }}</span>
+              <span class="photo-card-flip-hint">Summary ↻</span>
+            </div>
+            <div class="photo-card-body">
+              <span class="photo-card-team">{{ row.team.name|default:"Independent" }}</span>
+              <h3 class="photo-card-name">{{ row.driver.forename }} <strong>{{ row.driver.surname }}</strong></h3>
+              <span class="photo-card-meta">{{ row.nat }} · {{ row.career.starts }} starts · {{ row.career.wins }} wins</span>
+            </div>
+          </a>
 
-        <div class="photo-card-overlay" hidden>
-          <div class="driver-overlay-head">
-            <span class="driver-overlay-code">{{ row.driver.code }}</span>
-            <span class="driver-overlay-name">{{ row.driver.name }}</span>
-            <span class="driver-overlay-team">{{ row.team.name|default:"Independent" }} · {{ row.driver.nationality }}</span>
-          </div>
-          <div class="driver-overlay-stats">
-            <span><strong>{{ row.titles }}</strong>Titles</span>
-            <span><strong>{{ row.career.wins }}</strong>Wins</span>
-            <span><strong>{{ row.career.podiums }}</strong>Podiums</span>
-            <span><strong>{{ row.career.starts }}</strong>Starts</span>
-          </div>
-          <div class="driver-overlay-facts">
-            <span><i>Debut</i>{{ row.debut.name }} {{ row.debut.year }}</span>
-            <span><i>Last start</i>{{ row.career.last.name }} {{ row.career.last.year }}</span>
-            {% if row.personal %}
-            <span><i>Personal</i>{{ row.personal.partner }} · {{ row.personal.status|lower }}</span>
-            {% endif %}
-          </div>
-          <a class="btn btn-primary btn-block" href="{% url 'f1:driver_detail' row.driver.id %}">Open the full profile</a>
-          <span class="driver-overlay-hint">Click again to open</span>
+          <a class="photo-card-face photo-card-back" href="{% url 'f1:driver_detail' row.driver.id %}">
+            <div class="driver-overlay-head">
+              <span class="driver-overlay-code">{{ row.driver.code }}</span>
+              <span class="driver-overlay-name">{{ row.driver.name }}</span>
+              <span class="driver-overlay-team">{{ row.team.name|default:"Independent" }} · {{ row.driver.nationality }}</span>
+            </div>
+            <div class="driver-overlay-stats">
+              <span><strong>{{ row.titles }}</strong>Titles</span>
+              <span><strong>{{ row.career.wins }}</strong>Wins</span>
+              <span><strong>{{ row.career.podiums }}</strong>Podiums</span>
+              <span><strong>{{ row.career.starts }}</strong>Starts</span>
+            </div>
+            <div class="driver-overlay-facts">
+              <span><i>Debut</i>{{ row.debut.name }} {{ row.debut.year }}</span>
+              <span><i>Last start</i>{{ row.career.last.name }} {{ row.career.last.year }}</span>
+              {% if row.personal %}
+              <span><i>Personal</i>{{ row.personal.partner }} · {{ row.personal.status|lower }}</span>
+              {% endif %}
+            </div>
+            <span class="driver-overlay-hint">Click to open the full profile</span>
+          </a>
         </div>
       </article>
       {% endfor %}

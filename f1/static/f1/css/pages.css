@@ -162,10 +162,28 @@
 .photo-card {
   position: relative; overflow: hidden;
   border: 1px solid var(--line); background: var(--panel);
-  transition: border-color 0.2s, transform 0.2s;
+  perspective: 1400px;
+  transition: border-color 0.2s;
 }
 .photo-card:hover { border-color: var(--line-strong); }
+.photo-card-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.4, 0.1, 0.2, 1);
+}
+.photo-card-face {
+  display: block;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
 .photo-card-link { display: block; }
+.photo-card-flip-hint {
+  position: absolute; right: 12px; bottom: 10px; z-index: 2;
+  font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: rgba(255, 255, 255, 0.55);
+  transition: color 0.2s;
+}
+.photo-card:hover .photo-card-flip-hint { color: var(--red-bright); }
 .photo-card-media {
   position: relative; aspect-ratio: 4 / 5; overflow: hidden;
   background:
@@ -220,13 +238,22 @@
 }
 .photo-card-name strong { font-weight: 700; color: #fff; }
 .photo-card-meta { font-size: 9.5px; color: var(--dim); }
-.photo-card.is-open { border-color: var(--accent, var(--red)); }
-.photo-card-overlay {
-  position: absolute; inset: 0; z-index: 4;
-  display: flex; flex-direction: column; gap: 12px;
-  padding: 18px; background: rgba(7, 8, 11, 0.95);
-  backdrop-filter: blur(4px); cursor: pointer;
+.photo-card.is-flipped { border-color: var(--accent, var(--red)); }
+.photo-card.is-flipped .photo-card-inner { transform: rotateY(180deg); }
+.photo-card-back {
+  position: absolute; inset: 0; z-index: 2;
+  transform: rotateY(180deg);
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 14px; background: #0b0d11;
+  overflow: auto;
 }
+.photo-card-back .driver-overlay-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.photo-card-back .driver-overlay-stats span {
+  padding: 7px 6px; font-size: 6.6px; letter-spacing: 0.06em;
+}
+.photo-card-back .driver-overlay-stats strong { font-size: 17px; }
 .driver-overlay-head {
   display: flex; flex-direction: column; gap: 3px;
   border-bottom: 1px solid var(--line); padding-bottom: 11px;

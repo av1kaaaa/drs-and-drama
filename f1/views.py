@@ -59,7 +59,20 @@ def drivers(request):
         item["active"] = row["career"]["last"]["year"] >= latest
         item["personal"] = editorial.PERSONAL_LINKS.get(row["driver"]["name"])
         grid.append(item)
-    champions = [row for row in grid if row["titles"] > 0][:8]
+    # Current drivers first, then the most recent retirements, so the grid opens
+    # on the drivers still racing.
+    grid.sort(key=lambda row: (
+        not row["active"],
+        -row["career"]["last"]["year"],
+        -row["titles"],
+        -row["career"]["wins"],
+        row["driver"]["surname"],
+    ))
+    champions = [
+        row for row in sorted(
+            grid, key=lambda row: (-row["titles"], -row["career"]["wins"], row["driver"]["surname"])
+        ) if row["titles"] > 0
+    ][:8]
     context = _base(request, "drivers", {
         "rows": grid,
         "champions": champions,
