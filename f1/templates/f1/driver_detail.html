@@ -1,5 +1,5 @@
 {% extends "f1/base.html" %}
-{% load f1_extras %}
+{% load static f1_extras %}
 
 {% block title %}{{ profile.driver.name }} — DRS &amp; DRAMA{% endblock %}
 
@@ -25,6 +25,14 @@
           <a class="btn btn-ghost" href="{% url 'f1:drivers' %}">All drivers</a>
         </div>
       </div>
+      {% if profile.photo %}
+      <figure class="profile-portrait">
+        <img src="{% static profile.photo.file %}" alt="Portrait of {{ profile.driver.name }}" loading="lazy">
+        <figcaption>Photo: Wikimedia</figcaption>
+      </figure>
+      {% else %}
+      <div class="profile-monogram" aria-hidden="true"><span>{{ profile.driver.code }}</span></div>
+      {% endif %}
       <div class="profile-number">
         <span class="profile-number-label">Car number</span>
         <span class="profile-number-value">{{ profile.driver.number|default:profile.driver.code }}</span>

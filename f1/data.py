@@ -16,6 +16,19 @@ from pathlib import Path
 from django.conf import settings
 
 DATA_DIR = Path(settings.BASE_DIR) / "data"
+PHOTO_MANIFEST = DATA_DIR / "driver_photos.json"
+
+
+def _json_file(path: Path) -> dict:
+    import json
+
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+DRIVER_PHOTOS = _json_file(PHOTO_MANIFEST)
 
 
 # ---------------------------------------------------------------------------
@@ -717,6 +730,7 @@ def driver_profile(driver_id: int) -> dict | None:
         "color": latest_team["color"] if latest_team else "#E10600",
         "latest_team": latest_team,
         "nat": nat_code(d["nationality"]),
+        "photo": DRIVER_PHOTOS.get(str(driver_id)),
         "podium_rate": round(100 * career["podiums"] / career["starts"], 1) if career["starts"] else 0,
         "win_rate": round(100 * career["wins"] / career["starts"], 1) if career["starts"] else 0,
     }
