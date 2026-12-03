@@ -33,6 +33,7 @@
       {% for row in champions %}
       <a class="team-feature" href="{% url 'f1:team_detail' row.constructor.id %}" style="--accent: {{ row.color }}">
         <span class="team-feature-stripe"></span>
+        <span class="team-feature-car">{% include "f1/_car_icon.html" with variant=row.car %}</span>
         <span class="team-feature-titles">{{ row.titles }}<small>titles</small></span>
         <span class="team-feature-name">{{ row.constructor.name }}</span>
         <span class="team-feature-meta">{{ row.nat }} · {{ row.career.wins }} wins · {{ row.career.starts }} starts</span>
@@ -87,6 +88,7 @@
             <td>
               <a class="table-team" href="{% url 'f1:team_detail' row.constructor.id %}">
                 <span class="team-stripe" style="--accent: {{ row.color }}"></span>{{ row.constructor.name }}
+                <span class="table-car" style="--accent: {{ row.color }}">{% include "f1/_car_icon.html" with variant=row.car %}</span>
               </a>
             </td>
             <td class="muted-cell hide-sm">{{ row.nat }} · {{ row.constructor.nationality }}</td>

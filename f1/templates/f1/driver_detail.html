@@ -108,6 +108,26 @@
         </div>
 
         <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Personal</span>
+            <span class="panel-note">As of {{ personal_as_of }}</span>
+          </div>
+          {% if profile.photo %}
+          <figure class="personal-photo">
+            <img src="{% static profile.photo.file %}" alt="{{ profile.driver.name }}" loading="lazy">
+            <figcaption>Photo: Wikimedia</figcaption>
+          </figure>
+          {% endif %}
+          <div class="milestone"><span>Debut</span><strong>{{ profile.career.first.name }} {{ profile.career.first.year }}</strong></div>
+          <div class="milestone"><span>Status</span><strong>{% if profile.active %}Active in {{ latest_season }}{% else %}Retired{% endif %}</strong></div>
+          {% if profile.personal %}
+          <div class="milestone"><span>Partner</span><strong>{{ profile.personal.partner }}</strong></div>
+          <div class="milestone"><span>Together</span><strong>{{ profile.personal.note }}</strong></div>
+          {% endif %}
+          <p class="panel-footnote">Partnerships are a hand-curated shortlist of publicly documented couples — the timing sheets cannot tell us this.</p>
+        </div>
+
+        <div class="panel">
           <div class="panel-head"><span class="panel-title">Career profile</span></div>
           <div class="meter-row"><span>Win rate</span><strong>{{ profile.win_rate }}%</strong></div>
           <div class="meter"><span style="width: {{ profile.win_rate }}%"></span></div>

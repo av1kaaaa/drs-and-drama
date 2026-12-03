@@ -50,12 +50,23 @@ def race_detail(request, race_id):
 
 def drivers(request):
     rows = data.driver_index()
-    champions = [row for row in rows if row["titles"] > 0][:8]
+    latest = data.LATEST_SEASON
+    grid = []
+    for row in rows:
+        item = dict(row)
+        item["photo"] = data.DRIVER_PHOTOS.get(str(row["driver"]["id"]))
+        item["debut"] = row["career"]["first"]
+        item["active"] = row["career"]["last"]["year"] >= latest
+        item["personal"] = editorial.PERSONAL_LINKS.get(row["driver"]["name"])
+        grid.append(item)
+    champions = [row for row in grid if row["titles"] > 0][:8]
     context = _base(request, "drivers", {
-        "rows": rows,
+        "rows": grid,
         "champions": champions,
-        "total": len(rows),
-        "title_count": sum(1 for row in rows if row["titles"] > 0),
+        "total": len(grid),
+        "title_count": sum(1 for row in grid if row["titles"] > 0),
+        "active_count": sum(1 for row in grid if row["active"]),
+        "personal_as_of": editorial.PERSONAL_AS_OF,
     })
     return render(request, "f1/drivers.html", context)
 
@@ -64,12 +75,28 @@ def driver_detail(request, driver_id):
     profile = data.driver_profile(driver_id)
     if not profile:
         raise Http404("Driver not found")
-    context = _base(request, "drivers", {"profile": profile})
+    profile["active"] = profile["career"]["last"]["year"] >= data.LATEST_SEASON
+    profile["personal"] = editorial.PERSONAL_LINKS.get(profile["driver"]["name"])
+    context = _base(request, "drivers", {
+        "profile": profile,
+        "personal_as_of": editorial.PERSONAL_AS_OF,
+    })
     return render(request, "f1/driver_detail.html", context)
+
+
+def _car_variant(career):
+    last = max(career["seasons"], default=0)
+    if last >= 2022:
+        return "current"
+    if last >= 2010:
+        return "modern"
+    return "classic"
 
 
 def teams(request):
     rows = data.constructor_index()
+    for row in rows:
+        row["car"] = _car_variant(row["career"])
     context = _base(request, "teams", {
         "rows": rows,
         "total": len(rows),
@@ -148,6 +175,51 @@ def _metric_payload(metrics):
     return rows
 
 
+def _scoreline(metric_rows):
+    left = sum(1 for row in metric_rows if row["left_leader"])
+    right = sum(1 for row in metric_rows if row["right_leader"])
+    return {
+        "left": left,
+        "right": right,
+        "drawn": len(metric_rows) - left - right,
+        "left_leads": left > right,
+        "right_leads": right > left,
+    }
+
+
+def _career_timeline(profiles):
+    """Active years per entry, positioned on one shared axis."""
+    if len(profiles) != 2:
+        return None
+    spans = []
+    for profile in profiles:
+        years = [season["year"] for season in profile["seasons"]]
+        if years:
+            spans.append((min(years), max(years)))
+    if len(spans) != 2:
+        return None
+    low = min(span[0] for span in spans)
+    high = max(span[1] for span in spans)
+    width = max(high - low, 1)
+    lanes = []
+    for profile in profiles:
+        years = [season["year"] for season in profile["seasons"]]
+        start, end = min(years), max(years)
+        lanes.append({
+            "name": profile.get("driver", profile.get("constructor"))["name"],
+            "color": profile["color"],
+            "start": start,
+            "end": end,
+            "left": round((start - low) / width * 100, 2),
+            "width": max(round((end - start) / width * 100, 2), 1.5),
+            "titles": [
+                {"year": year, "left": round((year - low) / width * 100, 2)}
+                for year in profile["career"]["champion_years"]
+            ],
+        })
+    return {"lanes": lanes, "low": low, "high": high}
+
+
 def compare(request):
     mode = request.GET.get("type", "driver")
     if mode not in ("driver", "team"):
@@ -183,6 +255,9 @@ def compare(request):
             "mode": mode, "options": options, "profiles": profiles,
             "id_a": id_a, "id_b": id_b, "metric_rows": metric_rows,
             "shared_years": shared_years, "selected_year": year, "snapshot": snapshot,
+            "scoreline": _scoreline(metric_rows),
+            "timeline": _career_timeline(profiles),
+            "season_strip": [],
             "h2h": None,
         })
         return render(request, "f1/compare.html", context)
@@ -219,11 +294,20 @@ def compare(request):
                 "winner": "a" if ra and rb and (ra["positionOrder"] or 999) < (rb["positionOrder"] or 999) else (
                     "b" if ra and rb else (None if not ra or not rb else None)),
             })
+    for index, item in enumerate(h2h_races, start=1):
+        item["round"] = index
+        item["winner"] = (
+            "a" if item["a"] and item["b"] and item["a"]["positionOrder"] < item["b"]["positionOrder"]
+            else "b" if item["a"] and item["b"] and item["b"]["positionOrder"] < item["a"]["positionOrder"]
+            else None
+        )
     context = _base(request, "compare", {
         "mode": mode, "options": options, "profiles": profiles,
         "id_a": id_a, "id_b": id_b, "metric_rows": metric_rows,
         "shared_years": shared_years, "selected_year": year, "h2h": h2h,
         "h2h_races": h2h_races,
+        "scoreline": _scoreline(metric_rows),
+        "timeline": _career_timeline(profiles),
     })
     return render(request, "f1/compare.html", context)
 
@@ -242,7 +326,88 @@ def records(request):
     )[:10]
     rec["constructor_wins"] = constructor_wins
     rec["constructor_titles"] = constructor_titles
-    context = _base(request, "records", {"records": rec})
+
+    index = {row["driver"]["id"]: row for row in data.driver_index()}
+
+    def rows_for(key, limit=None):
+        items = rec[key][:limit] if limit else rec[key]
+        top = max((item["value"] for item in items), default=0) or 1
+        rows = []
+        for position, item in enumerate(items, start=1):
+            meta = index.get(item["driver"]["id"]) or {}
+            rows.append({
+                "rank": position,
+                "driver": item["driver"],
+                "value": item["value"],
+                "color": meta.get("color", "#E10600"),
+                "team": meta.get("team"),
+                "nat": meta.get("nat"),
+                "pct": max(2, round(item["value"] / top * 100, 1)),
+            })
+        return rows
+
+    categories = [
+        {"key": key, "label": label, "unit": unit, "rows": rows_for(key, 12)}
+        for key, label, unit in (
+            ("wins", "Race wins", "wins"),
+            ("titles", "World titles", "titles"),
+            ("podiums", "Podiums", "podiums"),
+            ("poles", "Pole positions", "poles"),
+            ("starts", "Race starts", "starts"),
+            ("points", "Career points", "pts"),
+            ("fastest_laps", "Fastest laps", "laps"),
+        )
+    ]
+
+    league = categories[0]["rows"]
+    spotlight = league[0] if league else None
+    podium = league[:3]
+
+    closing_in = []
+    for key, label in (("wins", "Wins"), ("titles", "Titles"), ("podiums", "Podiums"), ("starts", "Starts")):
+        bucket = categories[[c["key"] for c in categories].index(key)]["rows"]
+        if len(bucket) < 2:
+            continue
+        leader, chaser = bucket[0], bucket[1]
+        closing_in.append({
+            "label": label,
+            "leader": leader,
+            "chaser": chaser,
+            "gap": leader["value"] - chaser["value"],
+        })
+
+    age_points = []
+    for lane, bucket in (("young", rec["youngest"][:6]), ("old", rec["oldest"][:6])):
+        for item in bucket:
+            age_points.append({
+                "lane": lane,
+                "driver": item["driver"],
+                "value": item["value"],
+                "race": item["race"],
+            })
+    if age_points:
+        values = [point["value"] for point in age_points]
+        low, high = min(values), max(values)
+        span = max(high - low, 1)
+        for point in age_points:
+            point["pct"] = round((point["value"] - low) / span * 100, 2)
+
+    climbs = rec["climbs"]
+    climb_top = max((item["value"] for item in climbs), default=1) or 1
+    for item in climbs:
+        item["pct"] = max(6, round(item["value"] / climb_top * 100, 1))
+
+    context = _base(request, "records", {
+        "records": rec,
+        "categories": categories,
+        "spotlight": spotlight,
+        "podium": podium,
+        "closing_in": closing_in,
+        "age_points": age_points,
+        "age_low": min((p["value"] for p in age_points), default=0),
+        "age_high": max((p["value"] for p in age_points), default=0),
+        "climbs": climbs,
+    })
     return render(request, "f1/records.html", context)
 
 

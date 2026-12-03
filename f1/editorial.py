@@ -588,6 +588,20 @@ LEARN_SECTIONS = [
     },
 ]
 
+# Hand-curated: the CSVs cannot tell us this. Only long, publicly
+# documented partnerships are listed; every other driver gets no row at all.
+PERSONAL_LINKS = {
+    "Lewis Hamilton": {"partner": "Nicole Scherzinger", "note": "Dated 2007–2015", "status": "Former"},
+    "Nico Rosberg": {"partner": "Vivian Sibold", "note": "Married", "status": "Together"},
+    "Kimi Räikkönen": {"partner": "Minttu Räikkönen", "note": "Married, two children", "status": "Together"},
+    "Valtteri Bottas": {"partner": "Tiffany Cromwell", "note": "Together since 2020", "status": "Together"},
+    "Jenson Button": {"partner": "Brittny Ward", "note": "Married, two children", "status": "Together"},
+    "Max Verstappen": {"partner": "Kelly Piquet", "note": "Together since 2020", "status": "Together"},
+    "Charles Leclerc": {"partner": "Alexandra Saint Mleux", "note": "Together since 2023", "status": "Together"},
+    "George Russell": {"partner": "Carmen Mundt", "note": "Together since 2019", "status": "Together"},
+}
+PERSONAL_AS_OF = "2026"
+
 TIMELINE = [
     {"year": "1950", "text": "The first World Championship race at Silverstone."},
     {"year": "1958", "text": "Constructors' Championship introduced. Vanwall wins it."},

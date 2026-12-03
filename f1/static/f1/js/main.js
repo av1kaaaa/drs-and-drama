@@ -86,7 +86,7 @@
     });
     var key = targetSelector;
     var countEl = document.querySelector(
-      targetSelector === "#driver-table" ? "#driver-count" :
+      targetSelector === "#driver-table" || targetSelector === "#driver-grid" ? "#driver-count" :
       targetSelector === "#team-table" ? "#team-count" :
       targetSelector === "#circuit-grid" ? "#circuit-count" : ""
     );
@@ -97,6 +97,10 @@
     if (targetSelector === "#circuit-grid") {
       var empty = document.getElementById("circuit-empty");
       if (empty) empty.hidden = visible !== 0;
+    }
+    if (targetSelector === "#driver-grid") {
+      var emptyDrivers = document.getElementById("driver-empty");
+      if (emptyDrivers) emptyDrivers.hidden = visible !== 0;
     }
   }
 
@@ -206,6 +210,50 @@
       });
     });
   }
+
+  /* ---------- Records page chips ---------- */
+  var recordChips = document.querySelectorAll("[data-record-cat]");
+  if (recordChips.length) {
+    var recordPanels = document.querySelectorAll("[data-record-panel]");
+    recordChips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var key = chip.getAttribute("data-record-cat");
+        recordChips.forEach(function (other) {
+          other.classList.toggle("is-active", other === chip);
+        });
+        recordPanels.forEach(function (panel) {
+          panel.classList.toggle("record-board--hidden", panel.getAttribute("data-record-panel") !== key);
+        });
+      });
+    });
+  }
+
+  /* ---------- Driver cards: first click opens the summary ---------- */
+  document.querySelectorAll(".driver-card").forEach(function (card) {
+    var overlay = card.querySelector(".driver-card-overlay");
+    var link = card.querySelector(".driver-card-link");
+    if (!overlay) return;
+
+    card.addEventListener("click", function (event) {
+      if (card.classList.contains("is-open")) return;
+      event.preventDefault();
+      card.classList.add("is-open");
+      overlay.hidden = false;
+    });
+
+    overlay.addEventListener("click", function () {
+      if (link) window.location.href = link.getAttribute("href");
+    });
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+    document.querySelectorAll(".driver-card.is-open").forEach(function (card) {
+      card.classList.remove("is-open");
+      var overlay = card.querySelector(".driver-card-overlay");
+      if (overlay) overlay.hidden = true;
+    });
+  });
 
   /* ---------- Reveal on scroll ---------- */
   var revealTargets = document.querySelectorAll(

@@ -1,0 +1,25 @@
+<svg class="car-icon{% if variant %} car-icon--{{ variant }}{% endif %}" viewBox="0 0 120 32" aria-hidden="true" focusable="false">
+  {% if variant == "current" %}
+  <path d="M6 21.5h9l8-2.4 14-2.6 12-2.2c6-.9 12-.9 18 .2l16 2.6 5 1.4 15 2.4 9 1.2v1.8H6z" fill="currentColor"/>
+  <path d="M91 6.4h21v2.6H91z" fill="currentColor" opacity="0.85"/>
+  <path d="M103.4 9V21h1.6V9z" fill="currentColor" opacity="0.85"/>
+  <path d="M4 19.4h10.6v2H4z" fill="currentColor" opacity="0.85"/>
+  <path d="M27 27.6a5.6 5.6 0 1 0 0-11.2 5.6 5.6 0 0 0 0 11.2zm0-2.2a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8z" fill="currentColor"/>
+  <path d="M92 27.6a5.6 5.6 0 1 0 0-11.2 5.6 5.6 0 0 0 0 11.2zm0-2.2a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8z" fill="currentColor"/>
+  {% elif variant == "modern" %}
+  <path d="M6 21h10l6-1.2 10-1.4 8-4.4 10-1.2c7-.8 14-.4 20 1.6l14 4.2 5 .8 14 1.6 9 .6v2H6z" fill="currentColor"/>
+  <path d="M93 5.4h19v3H93z" fill="currentColor" opacity="0.85"/>
+  <path d="M101.6 8.4V21h1.6V8.4z" fill="currentColor" opacity="0.85"/>
+  <path d="M4 17.6h12v2.6H4z" fill="currentColor" opacity="0.85"/>
+  <path d="M7 20.2h6v2H7z" fill="currentColor" opacity="0.6"/>
+  <path d="M27 27.4a5.4 5.4 0 1 0 0-10.8 5.4 5.4 0 0 0 0 10.8zm0-2a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8z" fill="currentColor"/>
+  <path d="M93 27.4a5.4 5.4 0 1 0 0-10.8 5.4 5.4 0 0 0 0 10.8zm0-2a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8z" fill="currentColor"/>
+  {% else %}
+  <path d="M8 21.6h9l7-1.6 9-1.2 7-4.6 8-1c6-.8 12 .2 17 2.6l11 4 4 .6 13 1.4 8 .6v1.8H8z" fill="currentColor"/>
+  <path d="M94 9.6h15v2.4H94z" fill="currentColor" opacity="0.8"/>
+  <path d="M99 12V21.6h1.4V12z" fill="currentColor" opacity="0.8"/>
+  <path d="M6 18.8h10v2H6z" fill="currentColor" opacity="0.8"/>
+  <path d="M30 27.4a5.2 5.2 0 1 0 0-10.4 5.2 5.2 0 0 0 0 10.4zm0-2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4z" fill="currentColor"/>
+  <path d="M92 27.4a5.2 5.2 0 1 0 0-10.4 5.2 5.2 0 0 0 0 10.4zm0-2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4z" fill="currentColor"/>
+  {% endif %}
+</svg>

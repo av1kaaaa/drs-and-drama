@@ -2389,3 +2389,191 @@ a.session-value:hover { color: var(--red-bright); }
   .profile-heading { gap: 24px; }
   .profile-portrait, .profile-monogram { width: 120px; order: -1; }
 }
+
+/* ---------- Records page ---------- */
+
+.record-spotlight {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1px; background: var(--line); border: 1px solid var(--line);
+}
+.record-spotlight-main {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 40px; background:
+    radial-gradient(560px 240px at 12% 0%, color-mix(in srgb, var(--accent, var(--red)) 20%, transparent), transparent 70%),
+    var(--panel);
+}
+.record-spotlight-label {
+  font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--accent, var(--red-bright));
+}
+.record-spotlight-value {
+  font-family: var(--font-display); font-size: clamp(5rem, 9vw, 8rem);
+  font-weight: 700; font-style: italic; line-height: 0.8; color: #fff;
+}
+.record-spotlight-unit {
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--dim); margin-bottom: 10px;
+}
+.record-spotlight-driver { display: flex; flex-direction: column; gap: 4px; margin-top: auto; }
+.record-spotlight-name {
+  font-family: var(--font-display); font-size: 28px; font-weight: 700;
+  text-transform: uppercase; line-height: 1; color: #fff;
+}
+.record-spotlight-meta { font-size: 10px; color: var(--muted); }
+.record-spotlight-main .btn { margin-top: 20px; align-self: flex-start; }
+
+.record-podium { display: flex; flex-direction: column; }
+.podium-card {
+  flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  padding: 24px 30px; background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  transition: background 0.2s;
+}
+.podium-card:last-child { border-bottom: 0; }
+.podium-card:hover { background: var(--panel-2); }
+.podium-rank {
+  font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--dim);
+}
+.podium-card[data-place="1"] .podium-rank { color: var(--gold); }
+.podium-value {
+  font-family: var(--font-display); font-size: 40px; font-style: italic;
+  font-weight: 700; line-height: 0.9; color: #fff;
+}
+.podium-name {
+  font-family: var(--font-display); font-size: 17px; text-transform: uppercase;
+  color: var(--accent, #fff); margin-top: 4px;
+}
+.podium-meta { font-size: 9.5px; color: var(--dim); }
+
+.record-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 22px; }
+.record-board--hidden { display: none; }
+.record-rows { display: flex; flex-direction: column; }
+.record-row {
+  display: grid; grid-template-columns: 40px minmax(0, 1.05fr) minmax(0, 1.35fr) 118px;
+  align-items: center; gap: 18px; padding: 12px 24px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.18s;
+}
+.record-row:last-child { border-bottom: 0; }
+.record-row:hover { background: var(--panel-2); }
+.record-rank { font-family: var(--font-mono); font-size: 9px; color: var(--dim); }
+.record-person { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.record-name {
+  font-family: var(--font-display); font-size: 16px; text-transform: uppercase;
+  letter-spacing: 0.01em; color: #fff; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.record-team { font-size: 9.5px; color: var(--dim); }
+.record-bar { height: 6px; background: rgba(255, 255, 255, 0.07); }
+.record-bar span { display: block; height: 100%; background: var(--accent, var(--red)); transition: width 0.5s ease; }
+.record-value {
+  text-align: right; font-family: var(--font-mono); font-size: 15px;
+  color: #fff; white-space: nowrap;
+}
+.record-value small {
+  font-size: 7.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--dim); margin-left: 5px;
+}
+
+.age-axis { padding: 40px 44px 26px; }
+.age-lane { position: relative; height: 54px; }
+.age-lane--young { margin-bottom: 10px; }
+.age-dot {
+  position: absolute; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.age-dot-mark {
+  width: 8px; height: 8px; border-radius: 50%; background: #27f4d2;
+  box-shadow: 0 0 0 3px rgba(39, 244, 210, 0.14);
+}
+.age-lane--old .age-dot-mark { background: var(--red); box-shadow: 0 0 0 3px rgba(225, 6, 0, 0.16); }
+.age-dot-value { font-family: var(--font-mono); font-size: 9.5px; color: #d7dae0; }
+.age-scale {
+  display: flex; align-items: center; gap: 14px;
+  font-family: var(--font-mono); font-size: 8.5px; color: var(--dim);
+  letter-spacing: 0.08em;
+}
+.age-scale-line { flex: 1; height: 1px; background: var(--line-strong); }
+.age-legend { display: flex; gap: 22px; margin-top: 22px; font-size: 9.5px; color: var(--dim); }
+.age-key { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; background: #27f4d2; }
+.age-key--old { background: var(--red); }
+
+.gap-tiles {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px; background: var(--line); border: 1px solid var(--line);
+}
+.gap-tile {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 26px; background: var(--panel);
+  border-top: 2px solid var(--accent, var(--red));
+}
+.gap-label {
+  font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--accent, var(--red-bright));
+}
+.gap-number {
+  font-family: var(--font-display); font-size: 52px; font-style: italic;
+  font-weight: 700; line-height: 0.9; color: #fff;
+}
+.gap-caption { font-size: 9.5px; color: var(--dim); }
+.gap-pair {
+  display: flex; align-items: center; gap: 8px; margin-top: 14px;
+  border-top: 1px solid var(--line); padding-top: 12px; font-size: 10px;
+}
+.gap-leader { color: #fff; }
+.gap-chaser { color: var(--muted); }
+.gap-arrow { color: var(--dim); }
+.gap-detail { font-family: var(--font-mono); font-size: 9px; color: var(--dim); }
+
+.charge-board { padding: 6px 0; }
+.charge-row {
+  display: grid; grid-template-columns: 40px minmax(0, 1.15fr) 180px minmax(0, 1fr);
+  align-items: center; gap: 18px; padding: 12px 24px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.18s;
+}
+.charge-row:last-child { border-bottom: 0; }
+.charge-row:hover { background: var(--panel-2); }
+.charge-rank { font-family: var(--font-mono); font-size: 9px; color: var(--dim); }
+.charge-person { display: flex; flex-direction: column; gap: 2px; }
+.charge-name { font-family: var(--font-display); font-size: 16px; text-transform: uppercase; color: #fff; }
+.charge-race { font-size: 9.5px; color: var(--dim); }
+.charge-grid { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+.charge-gain { color: var(--red-bright); }
+.charge-bar { height: 5px; background: rgba(255, 255, 255, 0.07); }
+.charge-bar span { display: block; height: 100%; background: var(--red); }
+
+/* ---------- Driver photo cards ---------- */
+
+.driver-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.driver-card {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--line); background: var(--panel);
+  transition: border-color 0.2s, transform 0.2s;
+}
+.driver-card:hover { border-color: var(--line-strong); }
+.driver-card-link { display: block; }
+.driver-card-media {
+  position: relative; aspect-ratio: 4 / 5; overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent, var(--red)) 26%, transparent), transparent 72%),
+    #0b0d11;
+}
+.driver-card-media img {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: top center;
+  filter: grayscale(0.4) contrast(1.06);
+  transition: filter 0.35s, transform 0.35s;
+}
+.driver-card:hover .driver-card-media img { filter: grayscale(0) contrast(1.02); transform: scale(1.03); }
+.driver-card-media::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 52%, rgba(6, 7, 9, 0.85) 100%);
+  pointer-events: none;
+}
+.driver-card-monogram {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--font-display); font-style: italic; font-weight: 800;
+  font-size: 46px; color: rgba(255, 255, 255, 0.
