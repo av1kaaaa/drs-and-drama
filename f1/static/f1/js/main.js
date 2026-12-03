@@ -128,7 +128,16 @@
     var table = document.querySelector(targetSelector);
     if (!table) return;
     var body = table.querySelector("tbody");
-    var rows = Array.prototype.slice.call(body.querySelectorAll("tr"));
+    var rows;
+    if (body) {
+      rows = Array.prototype.slice.call(body.querySelectorAll("tr"));
+    } else {
+      // Grids (the driver photocards) sort their direct children instead of rows.
+      body = table;
+      rows = Array.prototype.slice.call(table.children).filter(function (el) {
+        return el.nodeType === 1;
+      });
+    }
     var initial = rows.slice();
 
     function value(row, key) {
